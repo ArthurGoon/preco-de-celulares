@@ -1,0 +1,32 @@
+variavel,tipo,definicao
+row_id,id,Número da linha na planilha original (2 = primeira observação). Rastreio; não entra no modelo.
+company_name,categórica,"Marca original (18 níveis). Dummy no modelo, salvo se usar company_group."
+company_group,categórica,Marca com iQOO agregado a Vivo (n=3). Fator principal de marca.
+model_name,identificador,Nome comercial. Não é regressora. Só origem do storage e do model_base.
+model_base,agrupamento,Nome sem o sufixo de storage. Cluster de SKU / erro padrão robusto.
+price_usd,resposta,"Preço de lançamento nos EUA, em dólares. Parse de USD / vírgula / casas decimais."
+log_price,resposta (transf.),Logaritmo natural de price_usd. Escala do modelo principal.
+year,numérica,"Ano de lançamento, 2014–2025."
+year_c,numérica,year − 2024. Tendência; intercepto = 2024.
+weight_g,numérica,Peso em gramas. Não usar junto com screen_in + battery + is_tablet (colinearidade).
+battery_mah,numérica,Capacidade em mAh. Mesma ressalva de form factor.
+screen_in,numérica,"Primeiro número da tela, em polegadas (tela principal / unfolded)."
+ram_gb,numérica,RAM em GB. No arquivo tratado: NA nas 2 linhas 8GB/12GB. No arquivo do modelo: 10 (ponto médio) + ram_dual.
+ram_dual,dummy,1 se RAM veio como faixa (8GB / 12GB).
+storage_gb,numérica,Armazenamento extraído do final do nome (TB×1024). NA se ausente.
+storage_missing,dummy,1 se o nome não traz GB/TB. Missing estrutural (Honor 100%).
+processor_family,categórica,Família do SoC (8 níveis). Substitui 217 strings.
+processor_tier,categórica ordinal,"Faixa: flagship, intermediario_alto, intermediario, entrada."
+processor_orig,texto original,String crua. Não entra no modelo.
+processor_norm,texto,String sem prefixo Qualcomm/MediaTek. Auditoria.
+front_mp,numérica,Maior MP da frontal. '12MP / 4K' → 12; 4K não é sensor.
+front_n,numérica/fator,Nº de sensores frontais. Dual prefixa n=2 mesmo com um token MP.
+front_4k,dummy,1 se a string traz 4K. Não usar no modelo principal (quase dummy de iPhone Pro).
+back_mp_main,numérica,"Maior MP da traseira (sensor principal), não o 2 MP de profundidade."
+back_n,numérica/fator,Nº de sensores traseiros com MP > 2 (ignora macro/depth de 2 MP).
+back_n_raw,numérica,"Contagem crua de tokens MP, inclusive 2 MP. Diagnóstico."
+back_has_telephoto,dummy,1 só se o texto cita telephoto/periscope (15 linhas). Opcional.
+back_has_ultrawide,dummy,1 só se o texto cita ultrawide. Opcional; cobertura baixa.
+is_fold,dummy,"Dobrável (dicionário: Z Fold/Flip, Razr, Find N, Mate X/XT, Magic V, etc.)."
+is_tablet,dummy,"Tablet por nome (Pad/Tab/iPad) ou tela ≥ 8"", excluindo fold."
+form_factor,categórica,foldable / tablet / phone. Prioridade fold > tablet > phone.

@@ -1,0 +1,218 @@
+processor_orig,processor_norm,processor_family,processor_tier,n
+A11 Bionic,A11 Bionic,Bionic,flagship,2
+A12 Bionic,A12 Bionic,Bionic,flagship,11
+A12Z Bionic,A12Z Bionic,Bionic,flagship,11
+A13 Bionic,A13 Bionic,Bionic,flagship,11
+A14 Bionic,A14 Bionic,Bionic,flagship,14
+A15 Bionic,A15 Bionic,Bionic,flagship,18
+A16 Bionic,A16 Bionic,Bionic,flagship,18
+A17 Bionic,A17 Bionic,Bionic,flagship,6
+A17 Pro,A17 Pro,Bionic,flagship,6
+Dimensity 9000+,Dimensity 9000+,Dimensity,flagship,2
+Dimensity 9200,Dimensity 9200,Dimensity,flagship,2
+Dimensity 9300,Dimensity 9300,Dimensity,flagship,2
+Dimensity 9300+,Dimensity 9300+,Dimensity,flagship,3
+Dimensity 9400,Dimensity 9400,Dimensity,flagship,5
+MediaTek Dimensity 9000,Dimensity 9000,Dimensity,flagship,11
+MediaTek Dimensity 9200,Dimensity 9200,Dimensity,flagship,11
+MediaTek Dimensity 9200+,Dimensity 9200+,Dimensity,flagship,1
+Dimensity 6300,Dimensity 6300,Dimensity,intermediario,1
+Dimensity 7050,Dimensity 7050,Dimensity,intermediario,6
+Dimensity 7300,Dimensity 7300,Dimensity,intermediario,2
+Dimensity 900,Dimensity 900,Dimensity,intermediario,5
+MediaTek Dimensity 1080,Dimensity 1080,Dimensity,intermediario,2
+MediaTek Dimensity 6020,Dimensity 6020,Dimensity,intermediario,7
+MediaTek Dimensity 6100+,Dimensity 6100+,Dimensity,intermediario,8
+MediaTek Dimensity 700,Dimensity 700,Dimensity,intermediario,15
+MediaTek Dimensity 7025,Dimensity 7025,Dimensity,intermediario,3
+MediaTek Dimensity 7025-Ultra,Dimensity 7025-Ultra,Dimensity,intermediario,2
+MediaTek Dimensity 7050,Dimensity 7050,Dimensity,intermediario,2
+MediaTek Dimensity 720,Dimensity 720,Dimensity,intermediario,3
+MediaTek Dimensity 7200,Dimensity 7200,Dimensity,intermediario,5
+MediaTek Dimensity 7300,Dimensity 7300,Dimensity,intermediario,2
+MediaTek Dimensity 7300 Energy,Dimensity 7300 Energy,Dimensity,intermediario,2
+MediaTek Dimensity 7300-Ultra,Dimensity 7300-Ultra,Dimensity,intermediario,2
+MediaTek Dimensity 800,Dimensity 800,Dimensity,intermediario,3
+MediaTek Dimensity 800U,Dimensity 800U,Dimensity,intermediario,1
+MediaTek Dimensity 810,Dimensity 810,Dimensity,intermediario,20
+MediaTek Dimensity 900,Dimensity 900,Dimensity,intermediario,10
+MediaTek Dimensity 920,Dimensity 920,Dimensity,intermediario,2
+Dimensity 1000+,Dimensity 1000+,Dimensity,intermediario_alto,2
+Dimensity 1000L,Dimensity 1000L,Dimensity,intermediario_alto,2
+Dimensity 1100,Dimensity 1100,Dimensity,intermediario_alto,1
+Dimensity 1200,Dimensity 1200,Dimensity,intermediario_alto,4
+Dimensity 1300,Dimensity 1300,Dimensity,intermediario_alto,2
+Dimensity 8100,Dimensity 8100,Dimensity,intermediario_alto,3
+Dimensity 8300-Ultra,Dimensity 8300-Ultra,Dimensity,intermediario_alto,2
+Dimensity 8350,Dimensity 8350,Dimensity,intermediario_alto,2
+MediaTek Dimensity 1000+,Dimensity 1000+,Dimensity,intermediario_alto,1
+MediaTek Dimensity 1100,Dimensity 1100,Dimensity,intermediario_alto,1
+MediaTek Dimensity 1200,Dimensity 1200,Dimensity,intermediario_alto,7
+MediaTek Dimensity 1200-AI,Dimensity 1200-AI,Dimensity,intermediario_alto,2
+MediaTek Dimensity 1300,Dimensity 1300,Dimensity,intermediario_alto,3
+MediaTek Dimensity 1300T,Dimensity 1300T,Dimensity,intermediario_alto,1
+MediaTek Dimensity 8000,Dimensity 8000,Dimensity,intermediario_alto,1
+MediaTek Dimensity 8000-Max,Dimensity 8000-Max,Dimensity,intermediario_alto,2
+MediaTek Dimensity 8020,Dimensity 8020,Dimensity,intermediario_alto,3
+MediaTek Dimensity 8050,Dimensity 8050,Dimensity,intermediario_alto,2
+MediaTek Dimensity 8100,Dimensity 8100,Dimensity,intermediario_alto,10
+MediaTek Dimensity 8200,Dimensity 8200,Dimensity,intermediario_alto,14
+MediaTek Dimensity 8300,Dimensity 8300,Dimensity,intermediario_alto,1
+MediaTek Dimensity 8350,Dimensity 8350,Dimensity,intermediario_alto,2
+MediaTek Dimensity 8400,Dimensity 8400,Dimensity,intermediario_alto,1
+Exynos 7570,Exynos 7570,Exynos,entrada,1
+Exynos 7870,Exynos 7870,Exynos,entrada,1
+Exynos 850,Exynos 850,Exynos,entrada,9
+Exynos 9609,Exynos 9609,Exynos,entrada,2
+Exynos 2200,Exynos 2200,Exynos,flagship,6
+Exynos 2400,Exynos 2400,Exynos,flagship,6
+Exynos 9810,Exynos 9810,Exynos,flagship,1
+Exynos 9825,Exynos 9825,Exynos,flagship,4
+Exynos 990,Exynos 990,Exynos,flagship,4
+Exynos 1280,Exynos 1280,Exynos,intermediario,4
+Exynos 1380,Exynos 1380,Exynos,intermediario,9
+Helio P22,Helio P22,Helio,entrada,1
+MediaTek G35,G35,Helio,entrada,2
+MediaTek G99,G99,Helio,entrada,1
+MediaTek Helio A20,Helio A20,Helio,entrada,2
+MediaTek Helio A22,Helio A22,Helio,entrada,2
+MediaTek Helio A25,Helio A25,Helio,entrada,1
+MediaTek Helio G100,Helio G100,Helio,entrada,2
+MediaTek Helio G25,Helio G25,Helio,entrada,4
+MediaTek Helio G35,Helio G35,Helio,entrada,1
+MediaTek Helio G36,Helio G36,Helio,entrada,2
+MediaTek Helio G37,Helio G37,Helio,entrada,7
+MediaTek Helio G70,Helio G70,Helio,entrada,3
+MediaTek Helio G80,Helio G80,Helio,entrada,14
+MediaTek Helio G85,Helio G85,Helio,entrada,19
+MediaTek Helio G88,Helio G88,Helio,entrada,11
+MediaTek Helio G90T,Helio G90T,Helio,entrada,2
+MediaTek Helio G95,Helio G95,Helio,entrada,1
+MediaTek Helio G96,Helio G96,Helio,entrada,4
+MediaTek Helio G99,Helio G99,Helio,entrada,21
+MediaTek Helio P22,Helio P22,Helio,entrada,1
+MediaTek Helio P22T,Helio P22T,Helio,entrada,1
+MediaTek Helio P35,Helio P35,Helio,entrada,8
+MediaTek Helio P65,Helio P65,Helio,entrada,2
+MediaTek Helio P70,Helio P70,Helio,entrada,2
+MediaTek MT6592,MT6592,Helio,entrada,1
+MediaTek MT6762G Helio G25,MT6762G Helio G25,Helio,entrada,1
+MediaTek MT8768T,MT8768T,Helio,entrada,1
+MediaTek MT8786,MT8786,Helio,entrada,3
+Kirin 710A,Kirin 710A,Kirin,entrada,1
+Kirin 710F,Kirin 710F,Kirin,entrada,1
+Kirin 9000 5G,Kirin 9000 5G,Kirin,flagship,1
+Kirin 9000S,Kirin 9000S,Kirin,flagship,11
+Kirin 9010,Kirin 9010,Kirin,flagship,10
+Kirin 990 5G,Kirin 990 5G,Kirin,flagship,3
+Kirin 990E 5G,Kirin 990E 5G,Kirin,flagship,1
+Kirin 820 5G,Kirin 820 5G,Kirin,intermediario_alto,2
+Kirin 985 5G,Kirin 985 5G,Kirin,intermediario_alto,1
+Qualcomm MSM8916,MSM8916,Snapdragon,entrada,1
+Qualcomm Snapdragon 439,Snapdragon 439,Snapdragon,entrada,2
+Qualcomm Snapdragon 460,Snapdragon 460,Snapdragon,entrada,2
+Qualcomm Snapdragon 480,Snapdragon 480,Snapdragon,entrada,1
+Snapdragon 4 Gen 1,Snapdragon 4 Gen 1,Snapdragon,entrada,1
+Snapdragon 425,Snapdragon 425,Snapdragon,entrada,1
+Snapdragon 430,Snapdragon 430,Snapdragon,entrada,1
+Snapdragon 439,Snapdragon 439,Snapdragon,entrada,1
+Snapdragon 450,Snapdragon 450,Snapdragon,entrada,1
+Snapdragon 460,Snapdragon 460,Snapdragon,entrada,1
+Snapdragon 480,Snapdragon 480,Snapdragon,entrada,2
+Snapdragon 480+,Snapdragon 480+,Snapdragon,entrada,1
+Snapdragon 480+ 5G,Snapdragon 480+ 5G,Snapdragon,entrada,2
+Qualcomm Snapdragon 8 Elite,Snapdragon 8 Elite,Snapdragon,flagship,2
+Qualcomm Snapdragon 8 Gen 1,Snapdragon 8 Gen 1,Snapdragon,flagship,4
+Qualcomm Snapdragon 8 Gen 2,Snapdragon 8 Gen 2,Snapdragon,flagship,8
+Qualcomm Snapdragon 8 Gen 3,Snapdragon 8 Gen 3,Snapdragon,flagship,8
+Qualcomm Snapdragon 8+ Gen 1,Snapdragon 8+ Gen 1,Snapdragon,flagship,4
+Qualcomm Snapdragon 855,Snapdragon 855,Snapdragon,flagship,2
+Qualcomm Snapdragon 870,Snapdragon 870,Snapdragon,flagship,2
+Qualcomm Snapdragon 888,Snapdragon 888,Snapdragon,flagship,1
+Qualcomm Snapdragon 888+,Snapdragon 888+,Snapdragon,flagship,2
+Qualcomm Snapdragon 8s Gen 3,Snapdragon 8s Gen 3,Snapdragon,flagship,3
+Snapdragon 8 Elite,Snapdragon 8 Elite,Snapdragon,flagship,5
+Snapdragon 8 Gen 1,Snapdragon 8 Gen 1,Snapdragon,flagship,16
+Snapdragon 8 Gen 2,Snapdragon 8 Gen 2,Snapdragon,flagship,30
+Snapdragon 8 Gen 3,Snapdragon 8 Gen 3,Snapdragon,flagship,19
+Snapdragon 8+ Gen 1,Snapdragon 8+ Gen 1,Snapdragon,flagship,12
+Snapdragon 8+ Gen 1 4G,Snapdragon 8+ Gen 1 4G,Snapdragon,flagship,6
+Snapdragon 8+ Gen 2,Snapdragon 8+ Gen 2,Snapdragon,flagship,1
+Snapdragon 835,Snapdragon 835,Snapdragon,flagship,2
+Snapdragon 845,Snapdragon 845,Snapdragon,flagship,2
+Snapdragon 855,Snapdragon 855,Snapdragon,flagship,7
+Snapdragon 860,Snapdragon 860,Snapdragon,flagship,1
+Snapdragon 865,Snapdragon 865,Snapdragon,flagship,9
+Snapdragon 870,Snapdragon 870,Snapdragon,flagship,10
+Snapdragon 888,Snapdragon 888,Snapdragon,flagship,8
+Snapdragon 888 4G,Snapdragon 888 4G,Snapdragon,flagship,4
+Snapdragon 888+ 5G,Snapdragon 888+ 5G,Snapdragon,flagship,2
+Qualcomm Snapdragon 6 Gen 1,Snapdragon 6 Gen 1,Snapdragon,intermediario,3
+Qualcomm Snapdragon 660,Snapdragon 660,Snapdragon,intermediario,2
+Qualcomm Snapdragon 662,Snapdragon 662,Snapdragon,intermediario,1
+Qualcomm Snapdragon 675,Snapdragon 675,Snapdragon,intermediario,4
+Qualcomm Snapdragon 680,Snapdragon 680,Snapdragon,intermediario,5
+Qualcomm Snapdragon 685,Snapdragon 685,Snapdragon,intermediario,2
+Qualcomm Snapdragon 690,Snapdragon 690,Snapdragon,intermediario,1
+Qualcomm Snapdragon 695,Snapdragon 695,Snapdragon,intermediario,12
+Qualcomm Snapdragon 6s Gen 1,Snapdragon 6s Gen 1,Snapdragon,intermediario,2
+Snapdragon 6 Gen 1,Snapdragon 6 Gen 1,Snapdragon,intermediario,2
+Snapdragon 6 Gen 3,Snapdragon 6 Gen 3,Snapdragon,intermediario,2
+Snapdragon 615,Snapdragon 615,Snapdragon,intermediario,1
+Snapdragon 617,Snapdragon 617,Snapdragon,intermediario,1
+Snapdragon 625,Snapdragon 625,Snapdragon,intermediario,2
+Snapdragon 626,Snapdragon 626,Snapdragon,intermediario,1
+Snapdragon 632,Snapdragon 632,Snapdragon,intermediario,1
+Snapdragon 652,Snapdragon 652,Snapdragon,intermediario,1
+Snapdragon 653,Snapdragon 653,Snapdragon,intermediario,2
+Snapdragon 662,Snapdragon 662,Snapdragon,intermediario,4
+Snapdragon 670,Snapdragon 670,Snapdragon,intermediario,2
+Snapdragon 680 4G,Snapdragon 680 4G,Snapdragon,intermediario,5
+Snapdragon 685,Snapdragon 685,Snapdragon,intermediario,2
+Snapdragon 695,Snapdragon 695,Snapdragon,intermediario,10
+Snapdragon 695 5G,Snapdragon 695 5G,Snapdragon,intermediario,4
+Snapdragon 6s 4G Gen 1,Snapdragon 6s 4G Gen 1,Snapdragon,intermediario,6
+Snapdragon 6s Gen 3,Snapdragon 6s Gen 3,Snapdragon,intermediario,4
+Qualcomm Snapdragon 7 Gen 1,Snapdragon 7 Gen 1,Snapdragon,intermediario_alto,1
+Qualcomm Snapdragon 7 Plus Gen 3,Snapdragon 7 Plus Gen 3,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 7+ Gen 2,Snapdragon 7+ Gen 2,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 7+ Gen 3,Snapdragon 7+ Gen 3,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 710,Snapdragon 710,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 712,Snapdragon 712,Snapdragon,intermediario_alto,4
+Qualcomm Snapdragon 732G,Snapdragon 732G,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 765G,Snapdragon 765G,Snapdragon,intermediario_alto,4
+Qualcomm Snapdragon 768G,Snapdragon 768G,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 778G,Snapdragon 778G,Snapdragon,intermediario_alto,4
+Qualcomm Snapdragon 778G+,Snapdragon 778G+,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 782G,Snapdragon 782G,Snapdragon,intermediario_alto,3
+Qualcomm Snapdragon 7s Gen 1,Snapdragon 7s Gen 1,Snapdragon,intermediario_alto,2
+Qualcomm Snapdragon 7s Gen 2,Snapdragon 7s Gen 2,Snapdragon,intermediario_alto,6
+Qualcomm Snapdragon 7s Gen 3,Snapdragon 7s Gen 3,Snapdragon,intermediario_alto,2
+Snapdragon 7 Gen 1,Snapdragon 7 Gen 1,Snapdragon,intermediario_alto,4
+Snapdragon 7 Gen 3,Snapdragon 7 Gen 3,Snapdragon,intermediario_alto,4
+Snapdragon 7+ Gen 2,Snapdragon 7+ Gen 2,Snapdragon,intermediario_alto,1
+Snapdragon 710,Snapdragon 710,Snapdragon,intermediario_alto,4
+Snapdragon 720G,Snapdragon 720G,Snapdragon,intermediario_alto,1
+Snapdragon 730G,Snapdragon 730G,Snapdragon,intermediario_alto,1
+Snapdragon 732G,Snapdragon 732G,Snapdragon,intermediario_alto,1
+Snapdragon 750G,Snapdragon 750G,Snapdragon,intermediario_alto,2
+Snapdragon 765G,Snapdragon 765G,Snapdragon,intermediario_alto,11
+Snapdragon 778G,Snapdragon 778G,Snapdragon,intermediario_alto,8
+Snapdragon 778G 4G,Snapdragon 778G 4G,Snapdragon,intermediario_alto,8
+Snapdragon 782G,Snapdragon 782G,Snapdragon,intermediario_alto,1
+Snapdragon 7s Gen 2,Snapdragon 7s Gen 2,Snapdragon,intermediario_alto,6
+Snapdragon 7s Gen 3,Snapdragon 7s Gen 3,Snapdragon,intermediario_alto,3
+Google Tensor,Google Tensor,Tensor,flagship,3
+Google Tensor G2,Google Tensor G2,Tensor,flagship,3
+Google Tensor G3,Google Tensor G3,Tensor,flagship,3
+Google Tensor G4,Google Tensor G4,Tensor,flagship,4
+Spreadtrum SC8830,Spreadtrum SC8830,Unisoc,entrada,1
+Unisoc SC9832E,Unisoc SC9832E,Unisoc,entrada,2
+Unisoc SC9863A,Unisoc SC9863A,Unisoc,entrada,8
+Unisoc T606,Unisoc T606,Unisoc,entrada,9
+Unisoc T610,Unisoc T610,Unisoc,entrada,2
+Unisoc T612,Unisoc T612,Unisoc,entrada,2
+Unisoc T616,Unisoc T616,Unisoc,entrada,3
+Unisoc T618,Unisoc T618,Unisoc,entrada,1
+Unisoc T700,Unisoc T700,Unisoc,entrada,4
+Unisoc T760,Unisoc T760,Unisoc,entrada,2

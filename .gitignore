@@ -1,0 +1,33 @@
+# LaTeX
+*.aux
+*.log
+*.out
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.toc
+*.lof
+*.lot
+texput.log
+*.bbl
+
+# Python / R
+.venv/
+venv/
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Segredos
+.env
+.env.*
+credentials.json
+*.pem
