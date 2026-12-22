@@ -1,4 +1,4 @@
-# Quanto do preço de um celular é hardware e quanto é marca?
+# O que define o preço de um celular: hardware ou marca?
 
 Análise de 915 versões de celulares (666 modelos, 2014 a 2025) com preço oficial de lançamento nos Estados Unidos.
 
@@ -19,7 +19,7 @@ Trabalho da disciplina de Laboratório de Estatística Aplicada, UFSCar, 2026.
 <details>
 <summary>English summary</summary>
 
-How much of a smartphone's launch price is hardware and how much is brand? 915 device versions, US launch prices, 2014 to 2025. With equal hardware, Sony and Apple are priced about twice as high as Oppo (+102% and +96%). Processor tier is the strongest price driver. The model describes 88% of the variation in log price, and a Random Forest has a mean out-of-sample error of US$ 99, validated with grouped folds. Team of two, UFSCar.
+How much of a smartphone's launch price is hardware and how much is brand? 915 device versions, US launch prices, 2014 to 2025. With equal hardware, Sony and Apple are priced about twice as high as Oppo (+102% and +96%). Processor tier is the strongest price driver. The model describes 88% of the variation in log price, and a Random Forest has a mean out-of-sample error of US$ 99, validated with grouped folds. UFSCar.
 
 </details>
 
