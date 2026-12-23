@@ -1,8 +1,4 @@
-# Modelo principal — determinantes do preço de lançamento
-
-Laboratório de Estatística Aplicada 2026/2 · Projeto 1
-
-Este documento registra a especificação final após a revisão metodológica.
+# Modelo principal: determinantes do preço de lançamento
 
 ## 1. Especificação final
 
@@ -72,7 +68,7 @@ As mesmas partições são usadas para:
 ## 4. Múltiplas comparações
 
 Os 16 contrastes de marca contra Oppo recebem correção
-Benjamini–Hochberg a 5%.
+Benjamini-Hochberg a 5%.
 
 A análise distingue:
 
@@ -116,14 +112,4 @@ A média dos RMSEs dos cinco folds e o RMSE agregado de todas as previsões
 OOF não precisam ser idênticos; a análise identifica explicitamente qual
 medida está sendo usada.
 
-## 8. Linguagem
-
-Preferir:
-
-- “associa-se a”;
-- “diferença condicional”;
-- “diferencial residual de marca”;
-- “mantidas as demais variáveis observadas”.
-
-O R² é proporção da **variação do logaritmo do preço** explicada pela
-especificação, não porcentagem do preço explicada.
+O R² é a proporção da variação do **logaritmo do preço** explicada pelo modelo, não uma porcentagem do preço.

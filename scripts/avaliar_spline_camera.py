@@ -219,7 +219,7 @@ def main() -> None:
     )
 
     print("=" * 68)
-    print("COMPARAÇÃO — CÂMERA FRONTAL")
+    print("COMPARAÇÃO: CÂMERA FRONTAL")
     print("=" * 68)
     print(
         f"BIC principal: {principal_plain.bic:.2f}\n"

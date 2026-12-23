@@ -139,7 +139,7 @@ trat <- read.csv(file.path(root, "dados/processados/celulares_tratados.csv"),
                  stringsAsFactors = FALSE, fileEncoding = "UTF-8")
 
 # ===========================================================================
-# Fig 1 — por que o modelo vive no logaritmo
+# Fig 1: por que o modelo vive no logaritmo
 # ===========================================================================
 
 h1 <- hist(d$price_usd, breaks = 34, plot = FALSE)
@@ -205,7 +205,7 @@ png(file.path(root, "figuras/fig01_distribuicao_preco.png"),
 fig1(); dev.off()
 
 # ===========================================================================
-# Fig 2 — marca: a distribuição inteira, não só a mediana
+# Fig 2: marca: a distribuição inteira, não só a mediana
 # ===========================================================================
 
 marca <- d %>%
@@ -249,7 +249,7 @@ p2 <- ggplot() +
 salvar(p2, "fig02_mediana_marca", h = 4.6)
 
 # ===========================================================================
-# Fig 3 — a faixa do chip já ordena o preço cru
+# Fig 3: a faixa do chip já ordena o preço cru
 # ===========================================================================
 
 d3 <- d %>%
@@ -282,7 +282,7 @@ p3 <- ggplot() +
 salvar(p3, "fig03_preco_faixa_soc", h = 2.9)
 
 # ===========================================================================
-# Fig 4 — floresta dos efeitos de hardware e formato
+# Fig 4: floresta dos efeitos de hardware e formato
 # ===========================================================================
 
 rot <- c(
@@ -343,7 +343,7 @@ p4 <- ggplot(hw, aes(x = pct, y = rotulo)) +
 salvar(p4, "fig04_forest_hardware", h = 2.2)
 
 # ===========================================================================
-# Fig 5 — o prêmio de marca que sobra depois do hardware (lollipop divergente)
+# Fig 5: o prêmio de marca que sobra depois do hardware (lollipop divergente)
 # ===========================================================================
 
 mb <- cf[grepl("company_group", cf$termo), ]
@@ -380,7 +380,7 @@ p5 <- ggplot(mb, aes(x = pct, y = rotulo)) +
 salvar(p5, "fig05_forest_marca", h = 4.0)
 
 # ===========================================================================
-# Fig 6 — o modelo traduzido em dólares (escada de preços)
+# Fig 6: o modelo traduzido em dólares (escada de preços)
 # ===========================================================================
 
 getb <- function(term) cf$coef_log[cf$termo == term]
@@ -460,7 +460,7 @@ png(file.path(root, "figuras/fig06_cenario_ceteris_paribus.png"),
 fig6(); dev.off()
 
 # ===========================================================================
-# Fig 7 — a marca antes e depois de igualar o hardware (slope chart)
+# Fig 7: a marca antes e depois de igualar o hardware (slope chart)
 # ===========================================================================
 
 sl <- mb[mb$rotulo != "Oppo", ]
@@ -513,7 +513,7 @@ p7 <- ggplot(sl) +
 salvar(p7, "fig07_marca_antes_depois", h = 2.8)
 
 # ===========================================================================
-# Fig 8 (apêndice) — diagnóstico dos resíduos
+# Fig 8 (apêndice): diagnóstico dos resíduos
 # ===========================================================================
 
 res_f <- file.path(root, "dados/resultados/residuos_modelo.csv")
@@ -563,7 +563,7 @@ if (file.exists(res_f)) {
 }
 
 # ===========================================================================
-# Fig A (apêndice) — a escada descritiva da RAM
+# Fig A (apêndice): a escada descritiva da RAM
 # ===========================================================================
 
 ram_tab <- d %>%
@@ -592,7 +592,7 @@ pA <- ggplot(ram_tab, aes(x = x, y = med)) +
 salvar(pA, "figA_mediana_ram", h = 2.5)
 
 # ===========================================================================
-# Fig 9 — robustez: o efeito do chip não é tamanho disfarçado
+# Fig 9: robustez: o efeito do chip não é tamanho disfarçado
 # ===========================================================================
 
 rob_f <- file.path(root, "dados/resultados/robustez_formatos.csv")
@@ -623,7 +623,7 @@ if (file.exists(rob_f)) {
 }
 
 # ===========================================================================
-# Fig 10 — contraprovas: o que cada família entrega
+# Fig 10: contraprovas: o que cada família entrega
 # ===========================================================================
 
 mt_f <- file.path(root, "dados/resultados/metricas_modelo.json")
@@ -662,7 +662,7 @@ if (file.exists(mt_f)) {
 }
 
 # ===========================================================================
-# Fig 11 — importância de permuta da floresta (contraprova preditiva)
+# Fig 11: importância de permuta da floresta (contraprova preditiva)
 # ===========================================================================
 
 imp_f <- file.path(root, "dados/resultados/importancia_rf.csv")

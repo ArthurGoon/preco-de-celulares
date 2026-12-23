@@ -249,7 +249,7 @@ def main() -> None:
     figura_robustez()
     figura_importancia()
     print(
-        "OK — figuras revisadas: fig04, fig06, fig09 e fig11."
+        "OK: figuras revisadas: fig04, fig06, fig09 e fig11."
     )
 
 

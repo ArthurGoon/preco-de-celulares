@@ -789,7 +789,7 @@ def main() -> None:
     ].iloc[0]
     assert 70 < flag < 85, flag
 
-    print("OK — modelo principal gravado.")
+    print("OK: modelo principal gravado.")
     print(
         f"  n={mets['n']}  k={mets['k']}  "
         f"clusters={mets['n_clusters']}"

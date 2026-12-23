@@ -6,7 +6,7 @@ model_name,identificador,Nome comercial. Não é regressora. Só origem do stora
 model_base,agrupamento,Nome sem o sufixo de storage. Cluster de SKU / erro padrão robusto.
 price_usd,resposta,"Preço de lançamento nos EUA, em dólares. Parse de USD / vírgula / casas decimais."
 log_price,resposta (transf.),Logaritmo natural de price_usd. Escala do modelo principal.
-year,numérica,"Ano de lançamento, 2014–2025."
+year,numérica,"Ano de lançamento, 2014 a 2025."
 year_c,numérica,year − 2024. Tendência; intercepto = 2024.
 weight_g,numérica,Peso em gramas. Não usar junto com screen_in + battery + is_tablet (colinearidade).
 battery_mah,numérica,Capacidade em mAh. Mesma ressalva de form factor.

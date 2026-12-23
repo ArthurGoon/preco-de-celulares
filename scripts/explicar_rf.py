@@ -447,7 +447,7 @@ def main() -> None:
     )
 
     print(
-        "OK — SHAP out-of-fold gravado."
+        "OK: SHAP out-of-fold gravado."
     )
     print(
         f"  RMSE OOF RF = US$ {rmse:.1f}"

@@ -1,6 +1,4 @@
-# Pré-processamento — determinantes do preço de lançamento de celulares
-
-Laboratório de Estatística Aplicada (LEA) 2026/2 · Projeto 1
+# Pré-processamento: determinantes do preço de lançamento de celulares
 
 Este documento registra **cada decisão** do tratamento que gera o banco usado na modelagem. A planilha original `dados/fonte/Projeto_Celulares.xlsx` **não foi editada**. As 915 linhas entram todas. Tratamento = variáveis derivadas no código, não correção “na mão” da fonte.
 
@@ -67,17 +65,17 @@ Checagem: mínimo 79, máximo 2799, 915 valores finitos e positivos.
 
 ## 4. Contínuas “sujas”: peso, bateria, tela, RAM, ano
 
-### 4.1 Peso — `weight_g`
+### 4.1 Peso: `weight_g`
 
 Remove-se o sufixo `g` (`174g` → 174; `178.8g` → 178,8). Unidade: grama.
 
 **Uso no modelo.** Derivada e disponível, mas **não entra junto** com tela, bateria e dummy de tablet. Peso × tela tem Pearson 0,98 (VIF da tela ≈ 32): as quatro medem o mesmo form factor. O controle de tamanho fica em `is_tablet` / `is_fold` (e, se necessário, *uma* das contínuas).
 
-### 4.2 Bateria — `battery_mah`
+### 4.2 Bateria: `battery_mah`
 
 Remove-se `mAh` e a vírgula de milhar (`3,600mAh` e `4400mAh` → 3600 e 4400). Mesma ressalva de colinearidade.
 
-### 4.3 Tela — `screen_in`
+### 4.3 Tela: `screen_in`
 
 **Decisão.** Primeiro número da string, em polegadas.
 
@@ -89,7 +87,7 @@ Remove-se `mAh` e a vírgula de milhar (`3,600mAh` e `4400mAh` → 3600 e 4400).
 
 Não se converte para cm (só reescala o coeficiente). Não se cria segunda coluna com a tela de capa: n pequeno e outro construto (capa ≠ painel principal).
 
-### 4.4 RAM — `ram_gb` e `ram_dual`
+### 4.4 RAM: `ram_gb` e `ram_dual`
 
 A maior parte é `NGB`. Duas linhas Huawei (`P60 Pro`, `P60 Art`) vêm como `8GB / 12GB`.
 
@@ -97,11 +95,11 @@ A maior parte é `NGB`. Duas linhas Huawei (`P60 Pro`, `P60 Art`) vêm como `8GB
 
 **Por quê.** Não há base para escolher 8 ou 12, nem para inventar 10 sem declarar. São 2/915. No modelo: RAM contínua + dummy de faixa, ou exclusão só dessa covariável nessas duas linhas (a observação em si permanece).
 
-### 4.5 Ano — `year` e `year_c`
+### 4.5 Ano: `year` e `year_c`
 
-Inteiro 2014–2025. `year_c = year − 2024`.
+Inteiro 2014 a 2025. `year_c = year − 2024`.
 
-**Por quê contínuo e não 11 dummies.** Os anos de cauda têm n minúsculo (2014: 2; 2016: 5; 2017: 9 — 2015 não aparece na base); dummy nesses anos é instável. O papel do ano é **tendência de mix de mercado**, não “cada ano é um tipo de celular”. Centrar em 2024 deixa o intercepto interpretável (preço esperado no ano mais frequente da amostra).
+**Por quê contínuo e não 11 dummies.** Os anos de cauda têm n minúsculo (2014: 2; 2016: 5; 2017: 9; 2015 não aparece na base); dummy nesses anos é instável. O papel do ano é **tendência de mix de mercado**, não “cada ano é um tipo de celular”. Centrar em 2024 deixa o intercepto interpretável (preço esperado no ano mais frequente da amostra).
 
 ---
 
@@ -111,7 +109,7 @@ Inteiro 2014–2025. `year_c = year − 2024`.
 
 **O que se extrai do nome (e só isso):**
 
-### 5.1 Armazenamento — `storage_gb` e `storage_missing`
+### 5.1 Armazenamento: `storage_gb` e `storage_missing`
 
 Sufixo `NGB` ou `NTB` no final do nome. 1 TB = 1024 GB (`iPad Pro 13-inch 2TB` → 2048).
 
@@ -130,7 +128,7 @@ Nome sem o sufixo de storage. Serve para **agrupar SKUs** (iPhone 16 128/256/512
 
 ---
 
-## 6. Marca — `company_name` e `company_group`
+## 6. Marca: `company_name` e `company_group`
 
 18 marcas. Dummy/one-hot é o encoding correto nesta cardinalidade (não é caso de target encoding).
 
@@ -148,8 +146,8 @@ Dummy de 217 níveis é inválido: 55 chips aparecem uma vez; 138 têm n ≤ 3. 
 
 **Decisão.** Duas derivadas, as duas com regra explícita (tabela completa em `mapeamento_processadores.csv`):
 
-1. **`processor_family`** — fornecedor/linha do SoC (8 níveis).
-2. **`processor_tier`** — faixa de mercado do componente (4 níveis), o que de fato entra na BOM.
+1. **`processor_family`**: fornecedor/linha do SoC (8 níveis).
+2. **`processor_tier`**: faixa de mercado do componente (4 níveis), o que de fato entra na BOM.
 
 Prefixos `Qualcomm` e `MediaTek` são o mesmo chip (`Snapdragon 8 Gen 2` = `Qualcomm Snapdragon 8 Gen 2`). `processor_norm` guarda a string já unificada, só para auditoria.
 
@@ -160,7 +158,7 @@ Prefixos `Qualcomm` e `MediaTek` são o mesmo chip (`Snapdragon 8 Gen 2` = `Qual
 | Snapdragon | 364 | `Snapdragon` ou `MSM` |
 | Dimensity | 209 | `Dimensity` (antes de Helio, para não cair em “MediaTek”) |
 | Helio | 120 | Helio, `MediaTek Gxx`, `MediaTek MTxxxx` |
-| Bionic | 97 | `Bionic` ou `A11`–`A17` / `A17 Pro` |
+| Bionic | 97 | `Bionic` ou `A11` a `A17` / `A17 Pro` |
 | Exynos | 47 | `Exynos` |
 | Unisoc | 34 | Unisoc ou Spreadtrum |
 | Kirin | 31 | `Kirin` |
@@ -175,8 +173,8 @@ A teoria: linhas 8 / 7 / 6 / 4 da Qualcomm (e o equivalente MediaTek/Samsung/Hua
 | Faixa | n | Regra resumida |
 |---|---|---|
 | `flagship` | 364 | Bionic, Tensor; Snapdragon 8-series / 8 Elite / 8xx ≥ 835; Dimensity ≥ 9000; Exynos 2400/2200/990/9825/9810; Kirin 9000/9010/990 |
-| `intermediario_alto` | 167 | Snapdragon 7-series (7 Gen, 7+, 7s, 7xx); Dimensity 8000–8999 e 1000–1999 (exceto 1080); Kirin 985/820 |
-| `intermediario` | 198 | Snapdragon 6-series; Dimensity 6000–7999, 700–999 e **1080** (rebrand de intermediário, não de flagship 1xxx); Exynos 1380/1280 |
+| `intermediario_alto` | 167 | Snapdragon 7-series (7 Gen, 7+, 7s, 7xx); Dimensity 8000 a 8999 e 1000 a 1999 (exceto 1080); Kirin 985/820 |
+| `intermediario` | 198 | Snapdragon 6-series; Dimensity 6000 a 7999, 700 a 999 e **1080** (rebrand de intermediário, não de flagship 1xxx); Exynos 1380/1280 |
 | `entrada` | 186 | Helio; Unisoc; Snapdragon 4-series / MSM; Exynos 850/9609/7570/7870; Kirin 710 |
 
 **Exceção documentada:** Dimensity 1080 não segue a regra “1xxx = alto”. É intermediário conhecido (rebrand do 930); forçar 1080 para `intermediario_alto` seria erro de mecanismo.
@@ -195,7 +193,7 @@ Não se criam 91 dummies. Também não se criam `cam1`…`cam4` com todo número
 
 Só entram tokens do tipo `NMP` ou `N.NMP`. `4K`, abertura (`f/1.8`) e `AF` não são megapixel.
 
-### 8.2 Frontal — `front_mp`, `front_n` (e `front_4k` só para auditoria)
+### 8.2 Frontal: `front_mp`, `front_n` (e `front_4k` só para auditoria)
 
 Quase sempre um sensor (901/915 com `front_n` = 1; 14 com 2).
 
@@ -209,9 +207,9 @@ Quase sempre um sensor (901/915 com `front_n` = 1; 14 com 2).
 
 **Por quê não `front_cam_1` e `front_cam_2`.** Só 14 duais. Uma contagem `front_n` basta. **`front_4k` não entra no modelo principal:** é quase um dummy de iPhone Pro; marca + família Bionic já cobrem.
 
-### 8.3 Traseira — `back_mp_main` e `back_n`
+### 8.3 Traseira: `back_mp_main` e `back_n`
 
-Aqui “várias câmeras” faz sentido (1 a 4 módulos). O `+` separa sensores. O que determina custo é o **principal** e **quantos módulos ópticos de verdade** existem — não o 2 MP de profundidade/macro (142 linhas trazem um módulo de 2 MP, 166 tokens ao todo; a substring `2MP` aparece em 292 linhas, mas quase metade delas é `12MP`; item barato de marketing).
+Aqui “várias câmeras” faz sentido (1 a 4 módulos). O `+` separa sensores. O que determina custo é o **principal** e **quantos módulos ópticos de verdade** existem, não o 2 MP de profundidade/macro (142 linhas trazem um módulo de 2 MP, 166 tokens ao todo; a substring `2MP` aparece em 292 linhas, mas quase metade delas é `12MP`; item barato de marketing).
 
 **Regras.**
 
@@ -238,11 +236,11 @@ Não se monta coluna “segunda câmera = 2 MP”: esse 2 MP não é o mesmo ite
 
 ## 9. Form factor: `is_fold`, `is_tablet`, `form_factor`
 
-A base mistura celular, tablet e dobrável. Peso 135–732 g e tela 5–14,6" não são o mesmo mercado. O enunciado fala em celulares; a solução honesta é **controlar**, não apagar.
+A base mistura celular, tablet e dobrável. Peso 135 a 732 g e tela 5 a 14,6" não são o mesmo mercado. O enunciado fala em celulares; a solução honesta é **controlar**, não apagar.
 
 **Prioridade:** dobrável > tablet > phone. Um Mate X2 de 8" unfolded **não** é tablet.
 
-### 9.1 Dobrável — dicionário, não só a palavra “fold”
+### 9.1 Dobrável: dicionário, não só a palavra “fold”
 
 A heurística anterior por `fold`/`flip` no nome perdia Mate XT e Magic V (os mais caros). A lista agora cobre:
 
@@ -277,7 +275,7 @@ log_price ~ company_group + processor_tier
             + front_mp + is_fold
 ```
 
-Erro padrão clusterizado em `company_name + model_base` (666 clusters). As duas colunas estão no CSV só para isso — não são regressoras.
+Erro padrão clusterizado em `company_name + model_base` (666 clusters). As duas colunas estão no CSV só para isso e não são regressoras.
 
 ### 10.1 O que saiu do modelo, e por quê
 

@@ -471,7 +471,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print("OK — análises complementares gravadas.")
+    print("OK: análises complementares gravadas.")
     print("  FDR 5%:", ", ".join(fdr_sig))
     print(
         "  inflação: flagship "

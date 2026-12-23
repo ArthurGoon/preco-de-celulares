@@ -237,7 +237,7 @@ def processor_family(p: str) -> str:
 
 
 def _snapdragon_tier(pl: str) -> str:
-    # 8-series e 8xx históricos (835–888): flagship. Sem \b depois do número
+    # 8-series e 8xx históricos (835 a 888): flagship. Sem \b depois do número
     # porque o token costuma ser 778g / 888+ / 8gen.
     if re.search(r"\b8\s*elite|\b8\s*\+|\b8\s*gen|\b8s\s*gen", pl):
         return "flagship"
@@ -414,7 +414,7 @@ DICTIONARY = [
     ("model_base", "agrupamento", "Nome sem o sufixo de storage. Cluster de SKU / erro padrão robusto."),
     ("price_usd", "resposta", "Preço de lançamento nos EUA, em dólares. Parse de USD / vírgula / casas decimais."),
     ("log_price", "resposta (transf.)", "Logaritmo natural de price_usd. Escala do modelo principal."),
-    ("year", "numérica", "Ano de lançamento, 2014–2025."),
+    ("year", "numérica", "Ano de lançamento, 2014 a 2025."),
     ("year_c", "numérica", "year − 2024. Tendência; intercepto = 2024."),
     ("weight_g", "numérica", "Peso em gramas. Não usar junto com screen_in + battery + is_tablet (colinearidade)."),
     ("battery_mah", "numérica", "Capacidade em mAh. Mesma ressalva de form factor."),
@@ -573,7 +573,7 @@ def main() -> None:
         ["variavel", "tipo", "definicao"],
     )
 
-    print("OK — 915 linhas tratadas. Planilha original não foi alterada.")
+    print("OK: 915 linhas tratadas. Planilha original não foi alterada.")
     print(f"  {OUT_DIR / 'celulares_tratados.csv'}")
     print(f"  {OUT_DIR / 'celulares_modelo.csv'}")
     print(f"  {OUT_DIR / 'mapeamento_processadores.csv'}")
