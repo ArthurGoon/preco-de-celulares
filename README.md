@@ -4,7 +4,7 @@
 
 Dois celulares com ficha técnica parecida podem ter preços muito diferentes. Este projeto separa quanto do preço acompanha o hardware e quanto acompanha a marca, em 915 versões de aparelhos lançadas entre 2014 e 2025.
 
-Para quem define preço ou planeja um lançamento, a conta mostra quanto o mercado costuma pagar por cada melhoria na ficha e em que marcas o preço passa disso.
+Para quem compara aparelhos ou planeja um lançamento, a conta mostra quanto o mercado costuma pagar por cada melhoria na ficha e em que marcas o preço passa disso.
 
 **[Abrir o painel interativo](https://arthurgoon.github.io/preco-de-celulares/)**: filtre por marca, ano e processador, veja quem cobra acima do que a ficha sugere e monte um aparelho para estimar o preço.
 
