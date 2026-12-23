@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ajusta o modelo principal e grava coeficientes e diagnósticos.
 
 Modelo principal:
@@ -7,6 +6,10 @@ Modelo principal:
              + log_ram + ram_dual
              + storage_gb + storage_missing
              + spline cúbica(front_mp, 4 gl) + is_fold
+
+Prêmio da marca (a medida principal do projeto):
+- quanto cada marca cobra acima ou abaixo da média das 17 marcas, com a mesma ficha técnica.
+- a referência Oppo existe só para ajustar o modelo; o prêmio não depende dela.
 
 Inferência:
 - OLS com erros-padrão clusterizados por company_name | model_base.
@@ -30,17 +33,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from patsy import bs  # noqa: F401
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
+from patsy import bs  # noqa: F401
 from scipy import stats
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.inspection import permutation_importance
 from sklearn.model_selection import GroupKFold
 from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.multitest import multipletests
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+# Quando as duas linhas com RAM em faixa caem no mesmo fold, a coluna fica zerada no treino. A previsão não muda.
+warnings.filterwarnings("ignore", message="The design matrix is rank-deficient")
 
 ROOT = Path(__file__).resolve().parent.parent
 PROC = ROOT / "dados" / "processados"
@@ -52,6 +57,9 @@ FORMULA = (
     " + log_ram + ram_dual + storage_gb + storage_missing"
     " + bs(front_mp, df=4, degree=3) + is_fold"
 )
+
+FORMULA_HARDWARE = FORMULA.replace("C(company_group, Treatment('Oppo')) + ", "")
+FORMULA_MARCA = "log_price ~ C(company_group, Treatment('Oppo'))"
 
 FORMULA_CHEIA = (
     FORMULA
@@ -92,6 +100,7 @@ def load_tratados() -> pd.DataFrame:
     t["ram_gb"] = t["ram_gb"].fillna(10.0)
     t["storage_gb"] = t["storage_gb"].fillna(0.0)
     t["log_ram"] = np.log(t["ram_gb"])
+    t["log_storage"] = np.log2(t["storage_gb"].clip(lower=1))
     t["log_front_mp"] = np.log(t["front_mp"])
     t["cluster"] = (
         t["company_name"].astype(str) + " | " + t["model_base"].astype(str)
@@ -115,6 +124,96 @@ def fit_ols_cluster(df: pd.DataFrame, formula: str = FORMULA):
 
 def usd_from_log(loghat: np.ndarray) -> np.ndarray:
     return np.exp(loghat)
+
+
+def contraste_marcas(df: pd.DataFrame, m) -> tuple[list[str], np.ndarray]:
+    """Matriz que transforma os coeficientes em distância de cada marca até a média das marcas.
+
+    Todas as marcas têm o mesmo peso na média, então o resultado não muda com a marca de referência
+    nem com o número de versões de cada uma.
+    """
+    marcas = sorted(df["company_group"].unique())
+    termos = list(m.params.index)
+    efeito = np.zeros((len(marcas), len(termos)))
+    for i, marca in enumerate(marcas):
+        termo = f"C(company_group, Treatment('Oppo'))[T.{marca}]"
+        if termo in termos:
+            efeito[i, termos.index(termo)] = 1.0
+    return marcas, efeito - efeito.mean(axis=0)
+
+
+def premio_marca(df: pd.DataFrame, m) -> pd.DataFrame:
+    """Prêmio de cada marca com a mesma ficha técnica, com IC de 95% e correção de Benjamini-Hochberg.
+
+    O erro-padrão é agrupado por modelo. A t usa os modelos da própria marca menos um como graus de
+    liberdade, porque marcas como Nokia e Sony têm menos de dez modelos.
+    """
+    marcas, contraste = contraste_marcas(df, m)
+    efeito = contraste @ m.params.to_numpy()
+    erro = np.sqrt(np.diag(contraste @ m.cov_params().to_numpy() @ contraste.T))
+    modelos = df.groupby("company_group")["cluster"].nunique().loc[marcas].to_numpy()
+    versoes = df["company_group"].value_counts().loc[marcas].to_numpy()
+    margem = stats.t.ppf(0.975, modelos - 1) * erro
+    p = 2 * stats.t.sf(np.abs(efeito / erro), modelos - 1)
+    rejeita, p_bh, _, _ = multipletests(p, alpha=0.05, method="fdr_bh")
+
+    so_marca = smf.ols(FORMULA_MARCA, data=df).fit()
+    _, contraste_bruto = contraste_marcas(df, so_marca)
+    bruto = contraste_bruto @ so_marca.params.to_numpy()
+
+    return pd.DataFrame(
+        {
+            "marca": marcas,
+            "versoes": versoes,
+            "modelos": modelos,
+            "sem_ajuste_pct": 100 * np.expm1(bruto),
+            "premio_pct": 100 * np.expm1(efeito),
+            "ic95_lo": 100 * np.expm1(efeito - margem),
+            "ic95_hi": 100 * np.expm1(efeito + margem),
+            "p": p,
+            "p_bh": p_bh,
+            "significativo_bh_5pct": rejeita,
+        }
+    ).sort_values("premio_pct", ascending=False).reset_index(drop=True)
+
+
+def explicacao_fora_da_amostra(df: pd.DataFrame, particoes: int = 10) -> dict:
+    """R² do log do preço em modelos não vistos: só hardware, só marca e os dois juntos.
+
+    Média de várias partições do GroupKFold, para não depender de um sorteio.
+    """
+    y = df["log_price"].to_numpy()
+    total = np.sum((y - y.mean()) ** 2)
+    formulas = {
+        "hardware": FORMULA_HARDWARE,
+        "marca": FORMULA_MARCA,
+        "hardware_e_marca": FORMULA,
+    }
+    r2: dict[str, list[float]] = {nome: [] for nome in formulas}
+    for semente in range(particoes):
+        cv = GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=semente)
+        for nome, formula in formulas.items():
+            previsto = np.empty(len(df))
+            for tr, te in cv.split(df, groups=df["cluster"]):
+                previsto[te] = smf.ols(formula, data=df.iloc[tr]).fit().predict(df.iloc[te])
+            r2[nome].append(1 - np.sum((y - previsto) ** 2) / total)
+    return {"particoes": particoes, **{nome: float(np.mean(v)) for nome, v in r2.items()}}
+
+
+def previsao_no_tempo(df: pd.DataFrame, anos: pd.Series, corte: int = 2023) -> dict:
+    """Random Forest treinada até o ano de corte e testada nos lançamentos seguintes."""
+    X = design_rf(df)
+    y = df["price_usd"].to_numpy()
+    treino = (anos <= corte).to_numpy()
+    rf = RandomForestRegressor(n_estimators=500, random_state=SEED, n_jobs=2)
+    erro = np.abs(y[~treino] - rf.fit(X[treino], y[treino]).predict(X[~treino]))
+    return {
+        "treino_ate": corte,
+        "n_treino": int(treino.sum()),
+        "n_teste": int((~treino).sum()),
+        "mae_usd": float(erro.mean()),
+        "erro_mediano_pct": float(np.median(erro / y[~treino]) * 100),
+    }
 
 
 def smearing_factor(y_log: np.ndarray, fitted_log: np.ndarray) -> float:
@@ -189,6 +288,7 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         "random_forest",
     ]
     folds: dict[str, list[float]] = {k: [] for k in nomes}
+    oof = {k: np.full(len(df), np.nan) for k in nomes}
     tamanhos = []
 
     for fold, (tr, te) in enumerate(
@@ -200,7 +300,7 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         y_test = dte["price_usd"].to_numpy()
 
         if set(dtr["cluster"]).intersection(set(dte["cluster"])):
-            raise RuntimeError(f"vazamento de grupo detectado no fold {fold}")
+            raise RuntimeError(f"modelo repetido em treino e teste no fold {fold}")
 
         m_ols = smf.ols(FORMULA, data=dtr).fit()
         smear_ols = smearing_factor(
@@ -229,7 +329,7 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         rf = RandomForestRegressor(
             n_estimators=500,
             random_state=SEED,
-            n_jobs=1,
+            n_jobs=2,
         )
         rf.fit(X.iloc[tr], dtr["price_usd"])
 
@@ -242,6 +342,7 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         }
 
         for nome, p in pred.items():
+            oof[nome][te] = p
             folds[nome].append(
                 float(np.sqrt(np.mean((y_test - p) ** 2)))
             )
@@ -249,8 +350,8 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         tamanhos.append(
             {
                 "fold": fold,
-                "n_train": int(len(tr)),
-                "n_test": int(len(te)),
+                "n_train": len(tr),
+                "n_test": len(te),
                 "groups_train": int(dtr["cluster"].nunique()),
                 "groups_test": int(dte["cluster"].nunique()),
             }
@@ -262,9 +363,13 @@ def comparacao_modelos(df: pd.DataFrame, n_splits: int = N_SPLITS) -> dict:
         "n_splits": n_splits,
         "fold_sizes": tamanhos,
     }
+    y = df["price_usd"].to_numpy()
     for nome in nomes:
         arr = np.asarray(folds[nome])
+        erro = np.abs(y - oof[nome])
         out[nome] = {
+            "mae_usd": float(erro.mean()),
+            "erro_mediano_pct": float(np.median(erro / y) * 100),
             "cv_rmse_mean": float(arr.mean()),
             "cv_rmse_sd": float(arr.std(ddof=1)),
             "folds": folds[nome],
@@ -311,11 +416,7 @@ def vif_table(df: pd.DataFrame, m) -> pd.DataFrame:
     for i, name in enumerate(names):
         if name == "Intercept":
             continue
-        try:
-            valor = float(variance_inflation_factor(mat, i))
-        except Exception:
-            valor = float("nan")
-        rows.append({"termo": name, "vif": valor})
+        rows.append({"termo": name, "vif": float(variance_inflation_factor(mat, i))})
 
     return pd.DataFrame(rows).sort_values(
         "vif",
@@ -506,122 +607,6 @@ def robustez_formatos() -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def clusters_por_marca(
-    df: pd.DataFrame,
-    m,
-) -> pd.DataFrame:
-    """Sensibilidade descritiva para marcas com pouco suporte.
-
-    A inferência principal usa os 666 clusters do modelo. O p_t abaixo não é
-    uma correção CRVE formal; é apenas uma sensibilidade conservadora que usa
-    os clusters que sustentam cada dummy de marca.
-    """
-    cc = df.groupby("company_group")["cluster"].nunique()
-    linhas = []
-
-    for marca, g in cc.items():
-        termos = [
-            c for c in m.params.index
-            if f"[T.{marca}]" in c
-        ]
-        if not termos:
-            continue
-
-        termo = termos[0]
-        b = float(m.params[termo])
-        se = float(m.bse[termo])
-        estat = abs(b / se)
-
-        linhas.append(
-            {
-                "marca": marca,
-                "n": int(
-                    (df["company_group"] == marca).sum()
-                ),
-                "clusters": int(g),
-                "efeito_pct": pct(b),
-                "se": se,
-                "p_normal": float(
-                    2 * (1 - stats.norm.cdf(estat))
-                ),
-                "p_t_sensibilidade": float(
-                    2
-                    * (
-                        1
-                        - stats.t.cdf(
-                            estat,
-                            max(g - 1, 1),
-                        )
-                    )
-                ),
-            }
-        )
-
-    return pd.DataFrame(linhas).sort_values(
-        "efeito_pct",
-        ascending=False,
-    )
-
-
-def importancia_rf(
-    df: pd.DataFrame,
-    n_splits: int = N_SPLITS,
-) -> pd.DataFrame:
-    """Importância de permutação calculada somente em folds não vistos."""
-    X = design_rf(df)
-    y = df["price_usd"].to_numpy()
-    groups = df["cluster"].to_numpy()
-    cv = GroupKFold(
-        n_splits=n_splits,
-        shuffle=True,
-        random_state=SEED,
-    )
-
-    imps = []
-    for tr, te in cv.split(
-        X,
-        y,
-        groups=groups,
-    ):
-        rf = RandomForestRegressor(
-            n_estimators=500,
-            random_state=SEED,
-            n_jobs=1,
-        )
-        rf.fit(X.iloc[tr], y[tr])
-
-        imp = permutation_importance(
-            rf,
-            X.iloc[te],
-            y[te],
-            n_repeats=10,
-            random_state=SEED,
-            scoring="neg_root_mean_squared_error",
-            n_jobs=1,
-        )
-        imps.append(imp.importances_mean)
-
-    mat = np.vstack(imps)
-    return (
-        pd.DataFrame(
-            {
-                "variavel": list(X.columns),
-                # `importancia` é mantida por compatibilidade com o script R.
-                # O conteúdo agora é totalmente out-of-fold e medido na
-                # escala do scoring de RMSE.
-                "importancia": mat.mean(axis=0),
-                "importancia_rmse_oof": mat.mean(axis=0),
-                "sd_entre_folds": mat.std(axis=0, ddof=1),
-            }
-        )
-        .sort_values(
-            "importancia_rmse_oof",
-            ascending=False,
-        )
-        .reset_index(drop=True)
-    )
-
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = load_modelo()
@@ -666,6 +651,8 @@ def main() -> None:
     mets["cook_limiar_4n"] = cook["limiar_4n"]
 
     mets["aninhados"] = nested_fits(df)
+    mets["explicacao_fora_da_amostra"] = explicacao_fora_da_amostra(df)
+    mets["previsao_no_tempo"] = previsao_no_tempo(df, trat["year"])
     mets["comparacao"] = comparacao_modelos(df)
     mets["cv"] = {
         "metodo": mets["comparacao"]["metodo"],
@@ -747,22 +734,12 @@ def main() -> None:
 
     mets["smearing"] = smearing_diag(df, m)
 
-    rob = robustez_formatos()
-    clu = clusters_por_marca(df, m)
-    imp = importancia_rf(df)
-
-    rob.to_csv(
+    robustez_formatos().to_csv(
         OUT / "robustez_formatos.csv",
         index=False,
     )
-    clu.to_csv(
-        OUT / "clusters_por_marca.csv",
-        index=False,
-    )
-    imp.to_csv(
-        OUT / "importancia_rf.csv",
-        index=False,
-    )
+    premio = premio_marca(df, m)
+    premio.to_csv(OUT / "premio_marca.csv", index=False)
 
     (OUT / "metricas_modelo.json").write_text(
         json.dumps(
@@ -842,6 +819,20 @@ def main() -> None:
         f"mínimo={mets['ols_nivel']['yhat_min']:.1f}, "
         f"MAPE={mets['ols_nivel']['mape']:.1f}%"
     )
+
+    e = mets["explicacao_fora_da_amostra"]
+    t = mets["previsao_no_tempo"]
+    print(
+        f"  R² fora da amostra: hardware {e['hardware']:.3f}, marca {e['marca']:.3f}, "
+        f"os dois {e['hardware_e_marca']:.3f}"
+    )
+    print(
+        f"  Treino até {t['treino_ate']}, teste depois: MAE US$ {t['mae_usd']:.0f}, "
+        f"erro mediano {t['erro_mediano_pct']:.0f}%"
+    )
+    print("  Prêmio da marca com a mesma ficha:")
+    print(premio[["marca", "modelos", "sem_ajuste_pct", "premio_pct", "ic95_lo", "ic95_hi", "p_bh"]]
+          .round(3).to_string(index=False))
 
     s = mets["smearing"]
     print(

@@ -1,29 +1,29 @@
 termo,vif
-"bs(front_mp, df=4, degree=3)[2]",8.266648356968396
-"bs(front_mp, df=4, degree=3)[0]",8.193382559049704
-storage_missing,6.270389841570007
-"C(company_group, Treatment('Oppo'))[T.Honor]",5.5203539189963005
-log_ram,3.7747359802397416
-"C(company_group, Treatment('Oppo'))[T.Apple]",3.4500033444481177
-"C(processor_tier, Treatment('intermediario'))[T.flagship]",3.2185053644022767
-"C(company_group, Treatment('Oppo'))[T.Huawei]",3.068003528106597
-"bs(front_mp, df=4, degree=3)[1]",2.831538484124434
-"bs(front_mp, df=4, degree=3)[3]",2.6690573981096875
-"C(processor_tier, Treatment('intermediario'))[T.entrada]",2.244404304393637
-"C(company_group, Treatment('Oppo'))[T.Infinix]",2.1455098207434347
-storage_gb,2.1319344557137923
-"C(company_group, Treatment('Oppo'))[T.Samsung]",1.9271884898301745
-"C(processor_tier, Treatment('intermediario'))[T.intermediario_alto]",1.847500922574007
-"C(company_group, Treatment('Oppo'))[T.Vivo]",1.73119221490253
-"C(company_group, Treatment('Oppo'))[T.Realme]",1.6312242990187809
-"C(company_group, Treatment('Oppo'))[T.OnePlus]",1.618907344226682
-"C(company_group, Treatment('Oppo'))[T.Motorola]",1.5429360275067543
-"C(company_group, Treatment('Oppo'))[T.Tecno]",1.4405890130313657
-"C(company_group, Treatment('Oppo'))[T.POCO]",1.3841125035880713
-"C(company_group, Treatment('Oppo'))[T.Google]",1.3210153984713615
-"C(company_group, Treatment('Oppo'))[T.Xiaomi]",1.2400220870667926
-"C(company_group, Treatment('Oppo'))[T.Nokia]",1.2392705278497331
-is_fold,1.1805395304899495
-"C(company_group, Treatment('Oppo'))[T.Lenovo]",1.1766172087790756
-"C(company_group, Treatment('Oppo'))[T.Sony]",1.1253319730598657
-ram_dual,1.0655177542297356
+"bs(front_mp, df=4, degree=3)[2]",8.26771751799159
+"bs(front_mp, df=4, degree=3)[0]",8.191760522180079
+storage_missing,6.268551500706319
+"C(company_group, Treatment('Oppo'))[T.Honor]",5.520721112191607
+log_ram,3.77094024069465
+"C(company_group, Treatment('Oppo'))[T.Apple]",3.4391360525956975
+"C(processor_tier, Treatment('intermediario'))[T.flagship]",3.2131653262581152
+"C(company_group, Treatment('Oppo'))[T.Huawei]",3.0675244221990083
+"bs(front_mp, df=4, degree=3)[1]",2.834978893157542
+"bs(front_mp, df=4, degree=3)[3]",2.67169179983702
+"C(processor_tier, Treatment('intermediario'))[T.entrada]",2.244272640791162
+"C(company_group, Treatment('Oppo'))[T.Infinix]",2.145734882884068
+storage_gb,2.125429231496067
+"C(company_group, Treatment('Oppo'))[T.Samsung]",1.9356046808909715
+"C(processor_tier, Treatment('intermediario'))[T.intermediario_alto]",1.8462311378253886
+"C(company_group, Treatment('Oppo'))[T.Vivo]",1.7305640407360972
+"C(company_group, Treatment('Oppo'))[T.Realme]",1.6310826183590803
+"C(company_group, Treatment('Oppo'))[T.OnePlus]",1.6143904265805906
+"C(company_group, Treatment('Oppo'))[T.Motorola]",1.543548789848699
+"C(company_group, Treatment('Oppo'))[T.Tecno]",1.4408948468942886
+"C(company_group, Treatment('Oppo'))[T.POCO]",1.3836671140065206
+"C(company_group, Treatment('Oppo'))[T.Google]",1.3211161322797942
+"C(company_group, Treatment('Oppo'))[T.Xiaomi]",1.2395349479255537
+"C(company_group, Treatment('Oppo'))[T.Nokia]",1.2393241373168025
+is_fold,1.1906470798847055
+"C(company_group, Treatment('Oppo'))[T.Lenovo]",1.1763845036538751
+"C(company_group, Treatment('Oppo'))[T.Sony]",1.1253372443485545
+ram_dual,1.0653350739404908

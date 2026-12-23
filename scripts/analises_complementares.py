@@ -1,14 +1,12 @@
-#!/usr/bin/env python3
-"""Análises complementares de robustez do modelo final.
+"""Testes de robustez do modelo principal.
 
-O modelo final usa spline cúbica (4 graus de liberdade) para a câmera frontal.
-Gera:
-- Benjamini-Hochberg para as 16 comparações de marca;
-- sensibilidade a dólares constantes de 2025;
-- sensibilidade das duas linhas "8GB / 12GB";
-- complete cases de armazenamento;
-- comparação de formas funcionais por BIC;
-- curva parcial da spline da câmera frontal.
+Gera em dados/resultados/:
+- sensibilidade_premio.csv: o prêmio de cada marca em outras versões da análise;
+- conferencia_precos.csv: preços da planilha contra preços publicados pelos fabricantes e pela imprensa;
+- sensibilidade_ram_dual.csv e sensibilidade_storage_complete_case.csv;
+- forma_funcional.csv: outras formas para RAM, armazenamento e câmera, por BIC e por erro fora da amostra;
+- efeito_camera_spline.csv: a curva da câmera frontal;
+- metricas_complementares.json: o resumo de tudo.
 
 Uso:
     python scripts/analises_complementares.py
@@ -17,477 +15,251 @@ from __future__ import annotations
 
 import json
 import math
-from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from patsy import bs  # noqa: F401
-from statsmodels.stats.multitest import multipletests
-
-from ajustar_modelo import FORMULA, load_modelo, pct
-
-ROOT = Path(__file__).resolve().parent.parent
-PROC = ROOT / "dados" / "processados"
-OUT = ROOT / "dados" / "resultados"
-AUX = ROOT / "dados" / "auxiliares"
-FIG = ROOT / "figuras"
-
-FORMULA_SEM_RAM_DUAL = FORMULA.replace(" + ram_dual", "")
-FORMULA_SEM_STORAGE_MISSING = FORMULA.replace(" + storage_missing", "")
-
-BASE = (
-    "log_price ~ "
-    "C(company_group, Treatment('Oppo'))"
-    " + C(processor_tier, Treatment('intermediario'))"
-    " + ram_dual + storage_missing + is_fold"
+from ajustar_modelo import (
+    FORMULA,
+    N_SPLITS,
+    OUT,
+    ROOT,
+    SEED,
+    fit_ols_cluster,
+    load_modelo,
+    load_tratados,
+    pct,
+    premio_marca,
 )
+from patsy import build_design_matrices, dmatrix
+from sklearn.model_selection import GroupKFold
+
+AUX = ROOT / "dados" / "auxiliares"
+
+FLAGSHIP = "C(processor_tier, Treatment('intermediario'))[T.flagship]"
+SEM_RAM = FORMULA.replace(" + log_ram + ram_dual", "")
+SEM_CAMERA = FORMULA.replace(" + bs(front_mp, df=4, degree=3)", "")
+SEM_FAIXA = FORMULA.replace(" + C(processor_tier, Treatment('intermediario'))", "")
+SEM_DOBRAVEL = FORMULA.replace(" + is_fold", "")
+SEM_RAM_DUAL = FORMULA.replace(" + ram_dual", "")
+SEM_ARMAZENAMENTO_AUSENTE = FORMULA.replace(" + storage_missing", "")
 
 
-def fit_cluster(df: pd.DataFrame, formula: str):
-    return smf.ols(formula, data=df).fit(
-        cov_type="cluster",
-        cov_kwds={"groups": df["cluster"]},
+def ajustar(df: pd.DataFrame, formula: str = FORMULA):
+    return fit_ols_cluster(df, formula)[0]
+
+
+def carregar() -> pd.DataFrame:
+    """Base do modelo com ano, nome e formato, conferindo se as duas tabelas estão na mesma ordem."""
+    df, extra = load_modelo(), load_tratados()
+    iguais = (
+        np.allclose(extra["price_usd"], df["price_usd"])
+        and (extra["company_name"] == df["company_name"]).all()
+        and (extra["model_base"] == df["model_base"]).all()
     )
+    if not iguais:
+        raise SystemExit("As tabelas processadas estão em ordens diferentes. Rode scripts/preprocessar.py.")
+    for coluna in ("year", "model_name", "form_factor", "processor_family"):
+        df[coluna] = extra[coluna].to_numpy()
+    return df
 
 
-def tabela_fdr(df: pd.DataFrame) -> pd.DataFrame:
-    m = fit_cluster(df, FORMULA)
-    termos = [t for t in m.params.index if "company_group" in t]
-    nomes = [t.split("[T.", 1)[1].rstrip("]") for t in termos]
-    pvals = np.array([float(m.pvalues[t]) for t in termos])
-
-    rejeita, p_fdr, _, _ = multipletests(
-        pvals,
-        alpha=0.05,
-        method="fdr_bh",
-    )
-
-    out = pd.DataFrame(
-        {
-            "marca": nomes,
-            "coef_log": [float(m.params[t]) for t in termos],
-            "efeito_pct": [pct(float(m.params[t])) for t in termos],
-            "p_nominal": pvals,
-            "p_fdr_bh": p_fdr,
-            "significativo_fdr_5pct": rejeita,
-        }
-    )
-    return out.sort_values("p_nominal").reset_index(drop=True)
+def conferir_precos(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Compara uma amostra de preços da planilha com os preços publicados no lançamento."""
+    c = pd.read_csv(AUX / "conferencia_precos.csv")
+    c = c.merge(df[["company_name", "model_name", "price_usd"]], how="left",
+                left_on=["marca", "aparelho"], right_on=["company_name", "model_name"], validate="one_to_many")
+    c = c.rename(columns={"price_usd": "preco_planilha_usd"})
+    if c["preco_planilha_usd"].isna().any() or c.duplicated(["marca", "aparelho"]).any():
+        raise SystemExit("Há aparelho na conferência que não aparece uma única vez na planilha.")
+    c["diferenca_pct"] = 100 * (c["preco_planilha_usd"] / c["preco_publicado_usd"] - 1)
+    diferente = (c["preco_planilha_usd"] - c["preco_publicado_usd"]).abs() > 1.01
+    c["confere"] = ~diferente
+    erro = c.loc[diferente, "diferenca_pct"].abs()
+    resumo = {
+        "conferidos": len(c),
+        "iguais": int((~diferente).sum()),
+        "diferenca_mediana_dos_diferentes_pct": float(erro.median()),
+        "maior_diferenca_pct": float(erro.max()),
+    }
+    colunas = ["marca", "aparelho", "preco_planilha_usd", "preco_publicado_usd", "diferenca_pct", "confere", "fonte"]
+    return c[colunas], resumo
 
 
-def adicionar_ano(df: pd.DataFrame) -> pd.DataFrame:
-    """Acopla ano com validação forte da ordem do pipeline atual.
-
-    O pré-processamento grava os dois CSVs na mesma ordem. Para não aceitar
-    silenciosamente uma reordenação, conferimos simultaneamente preço, marca
-    e model_base antes de copiar o ano.
-    """
-    tratados = pd.read_csv(PROC / "celulares_tratados.csv")
-    if len(tratados) != len(df):
-        raise RuntimeError("Bancos tratado e de modelagem têm tamanhos diferentes.")
-
-    checks = [
-        np.allclose(tratados["price_usd"].to_numpy(), df["price_usd"].to_numpy()),
-        np.array_equal(
-            tratados["company_name"].astype(str).to_numpy(),
-            df["company_name"].astype(str).to_numpy(),
-        ),
-        np.array_equal(
-            tratados["model_base"].astype(str).to_numpy(),
-            df["model_base"].astype(str).to_numpy(),
-        ),
-    ]
-    if not all(checks):
-        raise RuntimeError(
-            "A ordem das linhas mudou entre celulares_tratados.csv e "
-            "celulares_modelo.csv. Reexecute scripts/preprocessar.py."
-        )
-
+def com_precos_publicados(df: pd.DataFrame, conferencia: pd.DataFrame) -> pd.DataFrame:
+    publicado = conferencia.set_index(["marca", "aparelho"])["preco_publicado_usd"].to_dict()
     d = df.copy()
-    d["year"] = tratados["year"].astype(int).to_numpy()
+    d["price_usd"] = [
+        publicado.get((marca, nome), preco) for marca, nome, preco in zip(d["company_name"], d["model_name"], d["price_usd"])
+    ]
+    d["log_price"] = np.log(d["price_usd"])
     return d
 
 
-def sensibilidade_inflacao(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    d = adicionar_ano(df)
+def em_dolares_de_2025(df: pd.DataFrame) -> pd.DataFrame:
+    cpi = pd.read_csv(AUX / "cpi_us_annual.csv").set_index("year")["cpi_u"]
+    d = df.copy()
+    d["log_price"] = np.log(d["price_usd"] * cpi[2025] / d["year"].map(cpi))
+    if d["log_price"].isna().any():
+        raise SystemExit("Há ano de lançamento sem CPI.")
+    return d
 
-    cpi = pd.read_csv(AUX / "cpi_us_annual.csv")
-    d = d.merge(
-        cpi,
-        on="year",
-        how="left",
-        validate="many_to_one",
-    )
 
-    if d["cpi_u"].isna().any():
-        anos = sorted(d.loc[d["cpi_u"].isna(), "year"].unique())
-        raise RuntimeError(f"CPI ausente para {anos}")
-
-    base_year = 2025
-    cpi_base = float(
-        cpi.loc[cpi["year"] == base_year, "cpi_u"].iloc[0]
-    )
-
-    d["price_usd_2025"] = d["price_usd"] * cpi_base / d["cpi_u"]
-    d["log_price_2025"] = np.log(d["price_usd_2025"])
-
-    m_nom = fit_cluster(d, FORMULA)
-    formula_real = FORMULA.replace("log_price", "log_price_2025", 1)
-    m_real = fit_cluster(d, formula_real)
-
-    linhas = []
-    for termo in m_nom.params.index:
-        if termo == "Intercept":
-            continue
-        nominal = pct(float(m_nom.params[termo]))
-        real = pct(float(m_real.params[termo]))
-        linhas.append(
-            {
-                "termo": termo,
-                "coef_nominal": float(m_nom.params[termo]),
-                "efeito_nominal_pct": nominal,
-                "p_nominal": float(m_nom.pvalues[termo]),
-                "coef_real_2025": float(m_real.params[termo]),
-                "efeito_real_2025_pct": real,
-                "p_real_2025": float(m_real.pvalues[termo]),
-                "delta_efeito_pp": real - nominal,
-            }
-        )
-
-    out = pd.DataFrame(linhas)
-    flag = (
-        "C(processor_tier, Treatment('intermediario'))"
-        "[T.flagship]"
-    )
-    resumo = {
-        "base_year": base_year,
-        "cpi_base": cpi_base,
-        "r2_adj_nominal": float(m_nom.rsquared_adj),
-        "r2_adj_real_2025": float(m_real.rsquared_adj),
-        "flagship_nominal_pct": pct(float(m_nom.params[flag])),
-        "flagship_real_2025_pct": pct(float(m_real.params[flag])),
-        "fold_nominal_pct": pct(float(m_nom.params["is_fold"])),
-        "fold_real_2025_pct": pct(float(m_real.params["is_fold"])),
-        "ram_elast_nominal": float(m_nom.params["log_ram"]),
-        "ram_elast_real_2025": float(m_real.params["log_ram"]),
+def sensibilidade_premio(df: pd.DataFrame, conferencia: pd.DataFrame) -> pd.DataFrame:
+    """Refaz o prêmio da marca mudando uma decisão da análise por vez."""
+    celular = df[df["form_factor"] == "phone"]
+    analises = {
+        "principal": (df, FORMULA),
+        "sem a RAM na ficha": (df, SEM_RAM),
+        "sem a câmera frontal na ficha": (df, SEM_CAMERA),
+        "comparando só lançamentos do mesmo ano": (df, FORMULA + " + C(year)"),
+        "em dólares de 2025": (em_dolares_de_2025(df), FORMULA),
+        "com os preços publicados conferidos": (com_precos_publicados(df, conferencia), FORMULA),
+        "só celulares comuns": (celular, SEM_DOBRAVEL),
+        "só celulares comuns de 2020 em diante": (celular[celular["year"] >= 2020], SEM_DOBRAVEL),
+        "só processador topo de linha": (df[df["processor_tier"] == "flagship"], SEM_FAIXA),
+        "uma versão por modelo": (df.drop_duplicates("cluster"), FORMULA),
     }
-    return out, resumo
-
-
-def sensibilidade_ram_dual(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    flag = (
-        "C(processor_tier, Treatment('intermediario'))"
-        "[T.flagship]"
-    )
     linhas = []
+    for nome, (dados, formula) in analises.items():
+        m = ajustar(dados, formula)
+        premio = premio_marca(dados, m).set_index("marca")["premio_pct"]
+        linhas.append({
+            "analise": nome,
+            "versoes": len(dados),
+            "topo_de_linha_pct": pct(m.params[FLAGSHIP]) if FLAGSHIP in m.params else np.nan,
+            "dobrar_ram_pct": 100 * (2 ** m.params["log_ram"] - 1) if "log_ram" in m.params else np.nan,
+            **premio,
+        })
+    return pd.DataFrame(linhas)
 
-    for ram_assumida in (8.0, 10.0, 12.0):
+
+def chip_pela_numeracao_do_fabricante(df: pd.DataFrame) -> dict:
+    """Só aparelhos com Snapdragon, em que a faixa é o primeiro número do nome dado pela Qualcomm."""
+    d = df[df["processor_family"] == "Snapdragon"]
+    m = ajustar(d)
+    lo, hi = m.conf_int().loc[FLAGSHIP]
+    return {"versoes": len(d), "topo_pct": pct(m.params[FLAGSHIP]), "ic95_lo": pct(lo), "ic95_hi": pct(hi)}
+
+
+def armazenamento_no_mesmo_aparelho(df: pd.DataFrame) -> dict:
+    """Compara versões do mesmo modelo, em que quase tudo é igual menos o armazenamento e, às vezes, a RAM."""
+    d = df[df["storage_missing"] == 0].copy()
+    d = d[d.groupby("cluster")["storage_gb"].transform("nunique") > 1]
+    colunas = ["log_price", "storage_gb", "log_ram"]
+    dentro = d[colunas] - d.groupby("cluster")[colunas].transform("mean")
+    m = smf.ols("log_price ~ 0 + storage_gb + log_ram", data=dentro).fit(
+        cov_type="cluster", cov_kwds={"groups": d["cluster"]})
+    return {
+        "modelos": int(d["cluster"].nunique()),
+        "mais_128gb_pct": 100 * math.expm1(128 * m.params["storage_gb"]),
+        "dobrar_ram_pct": 100 * (2 ** m.params["log_ram"] - 1),
+    }
+
+
+def sensibilidade_ram_dual(df: pd.DataFrame) -> pd.DataFrame:
+    """As duas linhas com RAM "8GB / 12GB" lidas como 8, 10 e 12 GB."""
+    linhas = []
+    for ram in (8.0, 10.0, 12.0):
         d = df.copy()
-        mask = d["ram_dual"].eq(1)
-        d.loc[mask, "ram_gb"] = ram_assumida
-        d.loc[mask, "log_ram"] = np.log(ram_assumida)
+        d.loc[d["ram_dual"].eq(1), "log_ram"] = math.log(ram)
+        m = ajustar(d, SEM_RAM_DUAL)
+        linhas.append({
+            "ram_assumida_gb": ram, "r2_adj": m.rsquared_adj, "topo_de_linha_pct": pct(m.params[FLAGSHIP]),
+            "dobravel_pct": pct(m.params["is_fold"]), "dobrar_ram_pct": 100 * (2 ** m.params["log_ram"] - 1),
+        })
+    return pd.DataFrame(linhas)
 
-        m = fit_cluster(d, FORMULA_SEM_RAM_DUAL)
 
-        linhas.append(
-            {
-                "ram_assumida_dual_gb": ram_assumida,
-                "r2_adj": float(m.rsquared_adj),
-                "bic": float(m.bic),
-                "flagship_pct": pct(float(m.params[flag])),
-                "fold_pct": pct(float(m.params["is_fold"])),
-                "ram_elast": float(m.params["log_ram"]),
-                "storage_128_pct": 100
-                * (
-                    math.exp(float(m.params["storage_gb"]) * 128)
-                    - 1
-                ),
-            }
-        )
-
-    out = pd.DataFrame(linhas)
-    resumo = {
-        "flagship_min": float(out["flagship_pct"].min()),
-        "flagship_max": float(out["flagship_pct"].max()),
-        "fold_min": float(out["fold_pct"].min()),
-        "fold_max": float(out["fold_pct"].max()),
-        "ram_elast_min": float(out["ram_elast"].min()),
-        "ram_elast_max": float(out["ram_elast"].max()),
+def sensibilidade_armazenamento_informado(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Só as linhas em que o nome do aparelho traz o armazenamento."""
+    d = df[df["storage_missing"].eq(0)]
+    m = ajustar(d, SEM_ARMAZENAMENTO_AUSENTE)
+    efeitos = {
+        "topo_de_linha": (FLAGSHIP, 1.0), "dobrar_ram": ("log_ram", math.log(2)),
+        "mais_128gb": ("storage_gb", 128.0), "dobravel": ("is_fold", 1.0),
     }
-    return out, resumo
-
-
-def sensibilidade_storage_complete_case(
-    df: pd.DataFrame,
-) -> tuple[pd.DataFrame, dict]:
-    d = df.loc[df["storage_missing"].eq(0)].copy()
-    m = fit_cluster(d, FORMULA_SEM_STORAGE_MISSING)
-    flag = (
-        "C(processor_tier, Treatment('intermediario'))"
-        "[T.flagship]"
+    tabela = pd.DataFrame(
+        [{"efeito": nome, "pct": 100 * math.expm1(m.params[t] * k), "p": m.pvalues[t]} for nome, (t, k) in efeitos.items()]
     )
-
-    rows = []
-    for termo in [flag, "log_ram", "storage_gb", "is_fold"]:
-        b = float(m.params[termo])
-        mult = 1.0
-        leitura = termo
-        if termo == "log_ram":
-            mult = math.log(2)
-            leitura = "dobrar_ram"
-        elif termo == "storage_gb":
-            mult = 128
-            leitura = "storage_128gb"
-
-        rows.append(
-            {
-                "termo": termo,
-                "leitura": leitura,
-                "coef": b,
-                "efeito_pct": 100 * (math.exp(b * mult) - 1),
-                "p": float(m.pvalues[termo]),
-            }
-        )
-
-    out = pd.DataFrame(rows)
-    resumo = {
-        "n": int(m.nobs),
-        "n_clusters": int(d["cluster"].nunique()),
-        "r2_adj": float(m.rsquared_adj),
-        "flagship_pct": pct(float(m.params[flag])),
-        "fold_pct": pct(float(m.params["is_fold"])),
-        "ram_elast": float(m.params["log_ram"]),
-    }
-    return out, resumo
+    return tabela, {"versoes": int(m.nobs), "modelos": int(d["cluster"].nunique()), "r2_adj": float(m.rsquared_adj)}
 
 
 def comparar_formas(df: pd.DataFrame) -> pd.DataFrame:
-    """Compara a especificação final com alternativas plausíveis.
-
-    A spline de 4 gl foi escolhida porque, na revisão, reduziu o BIC em
-    ~18 pontos contra log(front_mp) sem custo preditivo material em GroupKFold.
-    Aqui ela continua sendo comparada a formas vizinhas.
-    """
-    specs = {
-        "principal: log RAM + storage linear + spline frontal df=4": FORMULA,
-        "log RAM + storage linear + log frontal": (
-            BASE + " + log_ram + storage_gb + log_front_mp"
-        ),
-        "log RAM + storage linear + frontal linear": (
-            BASE + " + log_ram + storage_gb + front_mp"
-        ),
-        "RAM linear + storage linear + spline frontal df=4": (
-            BASE
-            + " + ram_gb + storage_gb"
-            " + bs(front_mp, df=4, degree=3)"
-        ),
-        "spline RAM + storage linear + spline frontal df=4": (
-            BASE
-            + " + bs(ram_gb, df=4, degree=3)"
-            " + storage_gb"
-            " + bs(front_mp, df=4, degree=3)"
-        ),
-        "log RAM + log1p storage + spline frontal df=4": (
-            BASE
-            + " + log_ram + np.log1p(storage_gb)"
-            " + bs(front_mp, df=4, degree=3)"
-        ),
-        "log RAM + spline storage + spline frontal df=4": (
-            BASE
-            + " + log_ram"
-            " + bs(storage_gb, df=4, degree=3)"
-            " + bs(front_mp, df=4, degree=3)"
-        ),
+    """Compara a especificação principal com alternativas, por BIC e por erro em modelos não vistos."""
+    ram, arm, camera = "log_ram", "storage_gb", "bs(front_mp, df=4, degree=3)"
+    formas = {
+        "principal": FORMULA,
+        "câmera em log": FORMULA.replace(camera, "log_front_mp"),
+        "câmera linear": FORMULA.replace(camera, "front_mp"),
+        "RAM linear": FORMULA.replace(ram, "ram_gb"),
+        "RAM em spline": FORMULA.replace(ram, "bs(ram_gb, df=4, degree=3, lower_bound=1, upper_bound=16)"),
+        "armazenamento em log": FORMULA.replace(arm, "np.log1p(storage_gb)", 1),
+        "armazenamento em spline": FORMULA.replace(arm, "bs(storage_gb, df=4, degree=3, lower_bound=0, upper_bound=2048)", 1),
     }
-
-    rows = []
-    for nome, formula in specs.items():
+    folds = list(GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED).split(df, groups=df["cluster"]))
+    linhas = []
+    for nome, formula in formas.items():
         m = smf.ols(formula, data=df).fit()
-        rows.append(
-            {
-                "especificacao": nome,
-                "k": int(m.df_model) + 1,
-                "r2_adj": float(m.rsquared_adj),
-                "aic": float(m.aic),
-                "bic": float(m.bic),
-            }
-        )
-
-    out = pd.DataFrame(rows)
-    ref = float(
-        out.loc[
-            out["especificacao"].str.startswith("principal:"),
-            "bic",
-        ].iloc[0]
-    )
-    out["delta_bic_vs_principal"] = out["bic"] - ref
+        previsto = np.empty(len(df))
+        for tr, te in folds:
+            previsto[te] = smf.ols(formula, data=df.iloc[tr]).fit().predict(df.iloc[te])
+        linhas.append({
+            "forma": nome, "k": int(m.df_model) + 1, "r2_adj": m.rsquared_adj, "bic": m.bic,
+            "rmse_log_fora_da_amostra": float(np.sqrt(np.mean((df["log_price"] - previsto) ** 2))),
+        })
+    out = pd.DataFrame(linhas)
+    out["bic_menos_principal"] = out["bic"] - out.loc[0, "bic"]
     return out.sort_values("bic").reset_index(drop=True)
 
 
-def camera_spline(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Curva parcial da câmera frontal, relativa a 16 MP."""
-    m = smf.ols(FORMULA, data=df).fit()
-
-    mp = np.linspace(float(df["front_mp"].min()), float(df["front_mp"].max()), 150)
-    grid = pd.DataFrame(
-        {
-            "company_group": "Oppo",
-            "processor_tier": "intermediario",
-            "ram_gb": 8.0,
-            "log_ram": math.log(8.0),
-            "ram_dual": 0,
-            "storage_gb": 128.0,
-            "storage_missing": 0,
-            "front_mp": mp,
-            "log_front_mp": np.log(mp),
-            "is_fold": 0,
-        }
-    )
-    pred = np.asarray(m.predict(grid), dtype=float)
-
-    ref = grid.iloc[[int(np.argmin(np.abs(mp - 16.0)))]].copy()
-    ref["front_mp"] = 16.0
-    ref["log_front_mp"] = math.log(16.0)
-    ref_log = float(np.asarray(m.predict(ref))[0])
-
-    out = pd.DataFrame(
-        {
-            "front_mp": mp,
-            "efeito_vs_16mp_pct": 100 * (np.exp(pred - ref_log) - 1),
-        }
-    )
-
-    pontos = {}
-    for valor in (8, 12, 16, 24, 32, 48, 60):
-        r = ref.copy()
-        r["front_mp"] = float(valor)
-        r["log_front_mp"] = math.log(float(valor))
-        pl = float(np.asarray(m.predict(r))[0])
-        pontos[str(valor)] = 100 * (math.exp(pl - ref_log) - 1)
-
-    return out, {"referencia_mp": 16, "efeitos_pct": pontos}
-
-
-def figura_forma_funcional(tab: pd.DataFrame) -> None:
-    FIG.mkdir(parents=True, exist_ok=True)
-    p = tab.sort_values("delta_bic_vs_principal", ascending=True).copy()
-    y = np.arange(len(p))
-    fig, ax = plt.subplots(figsize=(8.4, 5.0))
-    ax.barh(y, p["delta_bic_vs_principal"])
-    ax.set_yticks(y)
-    ax.set_yticklabels(p["especificacao"])
-    ax.axvline(0, linewidth=0.8)
-    ax.set_xlabel("ΔBIC em relação ao modelo principal")
-    ax.set_title("Sensibilidade à forma funcional")
-    fig.tight_layout()
-    fig.savefig(FIG / "fig_forma_funcional.pdf", bbox_inches="tight")
-    fig.savefig(FIG / "fig_forma_funcional.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
-
-
-def figura_camera_spline(tab: pd.DataFrame) -> None:
-    fig, ax = plt.subplots(figsize=(7.0, 4.0))
-    ax.plot(tab["front_mp"], tab["efeito_vs_16mp_pct"], linewidth=1.6)
-    ax.axhline(0, linewidth=0.8)
-    ax.axvline(16, linewidth=0.8, linestyle="--")
-    ax.set_xlabel("Câmera frontal (MP)")
-    ax.set_ylabel("diferença prevista vs. 16 MP (%)")
-    ax.set_title("Relação não linear da câmera frontal no modelo principal")
-    fig.tight_layout()
-    fig.savefig(FIG / "fig_camera_spline.pdf", bbox_inches="tight")
-    fig.savefig(FIG / "fig_camera_spline.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
+def camera_spline(df: pd.DataFrame) -> pd.DataFrame:
+    """Curva da câmera frontal em relação a 16 MP, com o resto da ficha igual."""
+    m = ajustar(df)
+    termos = [t for t in m.params.index if t.startswith("bs(front_mp")]
+    mp = np.append(np.linspace(df["front_mp"].min(), df["front_mp"].max(), 150), 16.0)
+    base = dmatrix("bs(front_mp, df=4, degree=3) - 1", df)
+    X = np.asarray(build_design_matrices([base.design_info], {"front_mp": mp})[0])
+    dif = X[:-1] - X[-1]
+    efeito = dif @ m.params[termos].to_numpy()
+    erro = np.sqrt(np.einsum("ij,jk,ik->i", dif, m.cov_params().loc[termos, termos].to_numpy(), dif))
+    return pd.DataFrame({
+        "front_mp": mp[:-1], "efeito_vs_16mp_pct": 100 * np.expm1(efeito),
+        "ic95_lo": 100 * np.expm1(efeito - 1.96 * erro), "ic95_hi": 100 * np.expm1(efeito + 1.96 * erro),
+    })
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    FIG.mkdir(parents=True, exist_ok=True)
-    df = load_modelo()
-
-    fdr = tabela_fdr(df)
-    inflacao, inflacao_resumo = sensibilidade_inflacao(df)
-    ram, ram_resumo = sensibilidade_ram_dual(df)
-    storage, storage_resumo = sensibilidade_storage_complete_case(df)
-    forma = comparar_formas(df)
-    cam, cam_resumo = camera_spline(df)
-
-    fdr.to_csv(OUT / "marcas_fdr.csv", index=False)
-    inflacao.to_csv(OUT / "coefs_inflacao_2025.csv", index=False)
-    ram.to_csv(OUT / "sensibilidade_ram_dual.csv", index=False)
-    storage.to_csv(
-        OUT / "sensibilidade_storage_complete_case.csv",
-        index=False,
-    )
-    forma.to_csv(OUT / "forma_funcional.csv", index=False)
-    cam.to_csv(OUT / "efeito_camera_spline.csv", index=False)
-
-    figura_forma_funcional(forma)
-    figura_camera_spline(cam)
-
-    fdr_sig = fdr.loc[
-        fdr["significativo_fdr_5pct"],
-        "marca",
-    ].tolist()
-
-    def pfdr(marca: str) -> float:
-        return float(
-            fdr.loc[fdr["marca"] == marca, "p_fdr_bh"].iloc[0]
-        )
-
-    log_alt = forma.loc[
-        forma["especificacao"] == "log RAM + storage linear + log frontal"
-    ].iloc[0]
-    principal = forma.loc[
-        forma["especificacao"].str.startswith("principal:")
-    ].iloc[0]
-
-    metrics = {
-        "fdr_marcas": {
-            "metodo": "Benjamini-Hochberg",
-            "alpha": 0.05,
-            "significativas": fdr_sig,
-            "p_fdr_poco": pfdr("POCO"),
-            "p_fdr_xiaomi": pfdr("Xiaomi"),
-        },
-        "inflacao": inflacao_resumo,
-        "ram_dual": ram_resumo,
-        "storage_complete_case": storage_resumo,
-        "camera_spline": cam_resumo,
-        "forma_funcional": {
-            "melhor_especificacao": str(forma.iloc[0]["especificacao"]),
-            "bic_melhor": float(forma.iloc[0]["bic"]),
-            "bic_principal": float(principal["bic"]),
-            "bic_log_frontal": float(log_alt["bic"]),
-            "delta_bic_log_menos_principal": float(
-                log_alt["bic"] - principal["bic"]
-            ),
-        },
+    df = carregar()
+    conferencia, resumo_precos = conferir_precos(df)
+    premio = sensibilidade_premio(df, conferencia)
+    ram = sensibilidade_ram_dual(df)
+    armazenamento, resumo_armazenamento = sensibilidade_armazenamento_informado(df)
+    formas = comparar_formas(df)
+    tabelas = {
+        "conferencia_precos": conferencia, "sensibilidade_premio": premio, "sensibilidade_ram_dual": ram,
+        "sensibilidade_storage_complete_case": armazenamento, "forma_funcional": formas,
+        "efeito_camera_spline": camera_spline(df),
     }
+    for nome, tabela in tabelas.items():
+        tabela.to_csv(OUT / f"{nome}.csv", index=False)
 
+    metricas = {
+        "conferencia_precos": resumo_precos,
+        "chip_so_snapdragon": chip_pela_numeracao_do_fabricante(df),
+        "armazenamento_no_mesmo_aparelho": armazenamento_no_mesmo_aparelho(df),
+        "armazenamento_informado": resumo_armazenamento,
+    }
     (OUT / "metricas_complementares.json").write_text(
-        json.dumps(metrics, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+        json.dumps(metricas, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print("OK: análises complementares gravadas.")
-    print("  FDR 5%:", ", ".join(fdr_sig))
-    print(
-        "  inflação: flagship "
-        f"{inflacao_resumo['flagship_nominal_pct']:.1f}% -> "
-        f"{inflacao_resumo['flagship_real_2025_pct']:.1f}%"
-    )
-    print(
-        "  RAM dual 8/10/12 GB: flagship "
-        f"{ram_resumo['flagship_min']:.1f}% a "
-        f"{ram_resumo['flagship_max']:.1f}%"
-    )
-    print(f"  complete case storage: n={storage_resumo['n']}")
-    print(
-        "  forma frontal: ΔBIC(log - spline principal) = "
-        f"{metrics['forma_funcional']['delta_bic_log_menos_principal']:.2f}"
-    )
+    print(json.dumps(metricas, indent=1, ensure_ascii=False))
+    print(premio.set_index("analise").T.round(1).to_string())
+    print(formas.round(3).to_string(index=False))
+    print(ram.round(1).to_string(index=False))
+    print(armazenamento.round(3).to_string(index=False))
+    print(conferencia.loc[~conferencia["confere"]].drop(columns="fonte").round(1).to_string(index=False))
 
 
 if __name__ == "__main__":

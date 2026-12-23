@@ -1,64 +1,24 @@
 {
-  "fdr_marcas": {
-    "metodo": "Benjamini-Hochberg",
-    "alpha": 0.05,
-    "significativas": [
-      "Sony",
-      "Apple",
-      "Samsung",
-      "Infinix",
-      "Realme",
-      "Google",
-      "Huawei"
-    ],
-    "p_fdr_poco": 0.15782723160814902,
-    "p_fdr_xiaomi": 0.13961147315623842
+  "conferencia_precos": {
+    "conferidos": 46,
+    "iguais": 33,
+    "diferenca_mediana_dos_diferentes_pct": 9.099181073703377,
+    "maior_diferenca_pct": 21.358009700069292
   },
-  "inflacao": {
-    "base_year": 2025,
-    "cpi_base": 138.289,
-    "r2_adj_nominal": 0.8801554127600062,
-    "r2_adj_real_2025": 0.8732060812727042,
-    "flagship_nominal_pct": 76.40361153759629,
-    "flagship_real_2025_pct": 80.48959429463159,
-    "fold_nominal_pct": 67.98043866744976,
-    "fold_real_2025_pct": 65.66127966711221,
-    "ram_elast_nominal": 0.4800317095156017,
-    "ram_elast_real_2025": 0.37388139095346506
+  "chip_so_snapdragon": {
+    "versoes": 364,
+    "topo_pct": 91.08100631858609,
+    "ic95_lo": 71.04145163378206,
+    "ic95_hi": 113.46843485577702
   },
-  "ram_dual": {
-    "flagship_min": 76.43449017049821,
-    "flagship_max": 76.80067171031644,
-    "fold_min": 67.19409850211531,
-    "fold_max": 67.72013464992794,
-    "ram_elast_min": 0.4773255156736598,
-    "ram_elast_max": 0.4807852117361501
+  "armazenamento_no_mesmo_aparelho": {
+    "modelos": 210,
+    "mais_128gb_pct": 4.810635608528012,
+    "dobrar_ram_pct": 12.64091188601537
   },
-  "storage_complete_case": {
-    "n": 763,
-    "n_clusters": 514,
-    "r2_adj": 0.8828786400531236,
-    "flagship_pct": 71.06232342866647,
-    "fold_pct": 58.72712485837213,
-    "ram_elast": 0.46016163064161847
-  },
-  "camera_spline": {
-    "referencia_mp": 16,
-    "efeitos_pct": {
-      "8": 3.4217518323323093,
-      "12": 5.174445171870645,
-      "16": 0.0,
-      "24": -0.24812198871315694,
-      "32": 11.040536396040057,
-      "48": 30.549605410698355,
-      "60": -3.313201098565677
-    }
-  },
-  "forma_funcional": {
-    "melhor_especificacao": "principal: log RAM + storage linear + spline frontal df=4",
-    "bic_melhor": 177.0055027026415,
-    "bic_principal": 177.0055027026415,
-    "bic_log_frontal": 195.32987293040966,
-    "delta_bic_log_menos_principal": 18.324370227768156
+  "armazenamento_informado": {
+    "versoes": 763,
+    "modelos": 514,
+    "r2_adj": 0.8833127841368983
   }
 }

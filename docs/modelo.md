@@ -1,115 +1,88 @@
-# Modelo principal: determinantes do preço de lançamento
+# Modelo: o que acompanha o preço de lançamento
 
-## 1. Especificação final
+Este documento explica as escolhas do modelo e os testes feitos. O resumo dos resultados está no [README](../README.md).
 
-```text
-log(preço_usd) = marca (ref. Oppo)
-               + faixa_do_chip (ref. intermediário)
-               + log_ram + ram_dual
-               + storage_gb + storage_missing
-               + spline_cúbica(front_mp, df=4)
-               + is_fold
-               + ε
-```
-
-A inferência usa OLS com erro-padrão clusterizado em
-`company_name | model_base`.
-
-A câmera frontal deixou de entrar como `log_front_mp`. Na revisão de forma
-funcional, a spline cúbica com quatro graus de liberdade reduziu o BIC de
-195,33 para 177,01, enquanto o RMSE de GroupKFold permaneceu praticamente
-inalterado: 174,69 para 174,75 dólares. Flagship, RAM e dobrável também
-permaneceram estáveis. Isso favorece a spline como controle de forma
-funcional sem alterar a conclusão substantiva.
-
-Os coeficientes individuais da base spline não têm interpretação econômica
-isolada. A relação da câmera é apresentada graficamente.
-
-## 2. Inferência
-
-Há heterocedasticidade, portanto os erros-padrão clássicos não são usados
-para a inferência principal.
-
-O bloco adicional:
+## 1. A conta
 
 ```text
-is_tablet + year_c + back_mp_main + back_n
+log(preço) ~ marca
+           + faixa do processador (entrada, intermediário, intermediário alto, topo de linha)
+           + log(RAM) + RAM informada como faixa
+           + armazenamento (GB) + armazenamento não informado
+           + curva da câmera frontal (spline cúbica, 4 graus de liberdade)
+           + dobrável
 ```
 
-é avaliado por Wald conjunto com a mesma matriz de covariância clusterizada
-do modelo principal, além do BIC como critério complementar.
+- **Logaritmo do preço.** Poucos aparelhos muito caros puxam a média (589 contra mediana de 449 dólares). No log, a assimetria cai de 1,47 para 0,05 e cada coeficiente vira uma diferença percentual. A mesma conta em dólares daria 7 preços negativos.
+- **Faixa do processador, não o nome do chip.** São 217 nomes, e todo Apple usa chip próprio. A faixa vem da linha do fabricante, nunca do preço. As regras estão em [preprocessamento.md](preprocessamento.md).
+- **Curva da câmera frontal.** Spline é uma curva suave, que pode subir e descer. O BIC, medida que equilibra ajuste e número de parâmetros (menor é melhor), é 17,6 pontos menor com ela do que com o log dos megapixels. Os coeficientes da curva não têm leitura isolada: ela aparece em `figuras/06_camera_frontal.png`.
 
-O desenho é observacional. Os coeficientes representam associações
-condicionais, não efeitos causais.
+O modelo descreve 88% da variação do log do preço nos dados em que foi ajustado.
 
-## 3. Validação
+## 2. Prêmio da marca
 
-A validação usa:
+O prêmio é a distância entre a marca e a média das 17 marcas, com a mesma ficha técnica. Cada marca tem o mesmo peso nessa média, então o resultado não depende da marca usada como referência no ajuste nem de quantos aparelhos cada uma tem.
 
-```text
-GroupKFold(n_splits=5)
-groups = company_name | model_base
-```
+O preço sugerido no painel é o preço ajustado para uma marca média. Por isso a média (geométrica) de cobrado dividido por sugerido, dentro de uma marca, é o prêmio dela.
 
-Nenhuma versão de armazenamento de um mesmo modelo comercial aparece em
-treino e teste simultaneamente.
+Um caminho mais simples seria ajustar o preço só pela ficha e olhar a sobra de cada marca. Ele subestima o prêmio: como todo Apple é topo de linha, parte do preço da Apple seria atribuída ao processador.
 
-Nos modelos em log, o fator de smearing é estimado somente no conjunto de
-treino de cada fold.
+## 3. Margem de erro
 
-As mesmas partições são usadas para:
+- **Erro agrupado por modelo.** As versões de 128 GB e 256 GB do mesmo aparelho são parecidas. O erro-padrão é agrupado por marca e modelo (666 grupos em 915 linhas), o que também cobre a variância desigual dos resíduos.
+- **Marcas pequenas.** O intervalo de cada marca usa a distribuição t com o número de modelos dela menos um. Nokia tem 7 modelos, Sony 9, Lenovo 10 e Xiaomi 12.
+- **Várias comparações.** Os 17 testes passam pela correção de Benjamini-Hochberg a 5%, que limita a proporção de achados falsos. Ficam 11 marcas diferentes da média.
 
-- OLS em log;
-- OLS em nível;
-- GLM Gamma com ligação log;
-- RLM de Huber;
-- Random Forest.
+## 4. Quanto cada parte explica
 
-## 4. Múltiplas comparações
+O R² diz que parte da variação do log do preço o modelo explica. Aqui ele é medido em modelos de aparelho que ficaram fora do ajuste, na média de 10 divisões dos dados:
 
-Os 16 contrastes de marca contra Oppo recebem correção
-Benjamini-Hochberg a 5%.
+| Variáveis | R² fora da amostra |
+|---|---:|
+| Só a ficha técnica | 0,80 |
+| Só a marca | 0,35 |
+| As duas | 0,87 |
 
-A análise distingue:
+As partes não somam 100% porque ficha e marca andam juntas: algumas marcas só vendem aparelhos caros.
 
-- valor-p nominal de cada contraste;
-- valor-p ajustado pela FDR.
+## 5. Previsão
 
-## 5. Suporte das marcas
+Cinco famílias de modelo foram comparadas nas mesmas cinco divisões, sem separar versões do mesmo aparelho entre treino e teste.
 
-A regressão possui 666 clusters no total. Algumas marcas, porém, são
-sustentadas por poucos modelos comerciais próprios. Isso é tratado como
-problema de **suporte esparso**, e não como se toda a matriz cluster-robusta
-tivesse apenas 7, 9 ou 10 clusters.
+| Modelo | Erro médio (US$) | Erro mediano |
+|---|---:|---:|
+| Random Forest | 100 | 12% |
+| Regressão em log | 115 | 16% |
+| Gama com ligação log | 115 | 16% |
+| Regressão robusta (Huber) | 116 | 16% |
+| Regressão em dólares | 135 | 23% |
 
-`clusters_por_marca.csv` contém uma sensibilidade descritiva. O
-`p_t_sensibilidade` não é uma correção CRVE formal e não substitui a
-inferência clusterizada principal.
+A Random Forest é a melhor para prever, e a regressão, para explicar com margem de erro. Treinada com 612 versões lançadas até 2023 e testada nas 303 de 2024 e 2025, a floresta erra US$ 137 em média, com erro mediano de 21%.
 
-## 6. Sensibilidades
+## 6. O que a floresta usa para prever (SHAP)
 
-A revisão inclui:
+SHAP divide cada previsão entre as variáveis. Cada aparelho é explicado por uma floresta que não viu nenhuma versão dele.
 
-- CPI-U e preços constantes de 2025;
-- RAM `8GB / 12GB` avaliada como 8, 10 e 12 GB;
-- complete cases de armazenamento;
-- formas funcionais alternativas;
-- importância de permutação da Random Forest out-of-fold;
-- SHAP out-of-fold.
+A faixa do processador move a previsão em US$ 266 na média. Depois vêm câmera frontal (58), RAM (44), dobrável (41), armazenamento (39) e marca (34).
 
-A inflação não muda a direção das conclusões centrais, mas pode mudar a
-magnitude de alguns coeficientes. Por isso a análise compara explicitamente
-a elasticidade nominal e em dólares constantes.
+A marca aparece baixa aqui porque a floresta reconhece marcas por outros caminhos. A câmera frontal de 12 MP, por exemplo, está em 75% dos aparelhos da Apple e em 67% dos da Sony. SHAP mostra o que o modelo usa, não o efeito de cada item. Para o efeito da marca vale a seção 2.
 
-## 7. Random Forest e SHAP
+## 7. Testes de robustez
 
-A Random Forest é benchmark preditivo, não modelo inferencial principal.
+**Prêmio da marca.** Os cenários estão em `dados/resultados/sensibilidade_premio.csv`: sem RAM, sem câmera, em dólares de 2025, comparando só lançamentos do mesmo ano, só celulares comuns, só topo de linha, uma versão por modelo e com os preços conferidos em anúncios. Sony e Apple são as duas primeiras em todos. O prêmio da Apple vai de 37% (sem RAM) a 93% (só topo de linha).
 
-SHAP é calculado out-of-fold. Cada observação é explicada por uma floresta
-que não viu nenhum SKU do mesmo modelo comercial.
+**RAM.** Dobrar a RAM acompanha 38% a mais no preço entre aparelhos, mas só 13% entre versões do mesmo modelo. A RAM também marca a categoria do aparelho, então o número maior não é o custo da memória. No armazenamento a diferença é menor: 128 GB a mais acompanham 6% entre aparelhos e 5% dentro do mesmo modelo.
 
-A média dos RMSEs dos cinco folds e o RMSE agregado de todas as previsões
-OOF não precisam ser idênticos; a análise identifica explicitamente qual
-medida está sendo usada.
+**Processador.** Só com chips Snapdragon (364 versões), o topo de linha custa 91% mais que o intermediário, com intervalo de 71% a 113%.
 
-O R² é a proporção da variação do **logaritmo do preço** explicada pelo modelo, não uma porcentagem do preço.
+**Dados incompletos.** Duas versões da Huawei têm RAM "8GB / 12GB". Ler como 8, 10 ou 12 GB quase não muda nada. Só com as 763 versões que informam o armazenamento, o topo de linha custa 71% mais e o dobrável, 57%.
+
+**Outras variáveis.** Tablet, ano, megapixels e número de câmeras traseiras não melhoram o modelo juntos (p = 0,41). Tela, bateria e peso medem quase a mesma coisa e também não mudam os resultados (`robustez_formatos.csv`).
+
+**Forma das variáveis.** Log ou curva no armazenamento e curva na RAM têm BIC pior e erro igual (`forma_funcional.csv`).
+
+## 8. Limites
+
+- O desenho é observacional: os números são associações, não efeitos causais.
+- O prêmio da marca inclui tudo o que a base não mede, como qualidade da tela e das câmeras, material, sistema e anos de atualização.
+- Os preços vêm da base. A comparação com anúncios cobre 46 aparelhos, quase todos da Apple. Nos 13 que não bateram, a diferença mediana foi de 9%, e a maior, de 21%.

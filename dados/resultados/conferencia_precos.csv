@@ -1,0 +1,47 @@
+marca,aparelho,preco_planilha_usd,preco_publicado_usd,diferenca_pct,confere,fonte
+Apple,iPhone X 64GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2017/09/the-future-is-here-iphone-x/
+Apple,iPhone XS 64GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/
+Apple,iPhone XS Max 64GB,1099.0,1099.0,0.0,True,https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/
+Apple,iPhone XR 64GB,749.0,749.0,0.0,True,https://www.apple.com/newsroom/2018/09/apple-introduces-iphone-xr/
+Apple,iPhone 11 64GB,699.0,699.0,0.0,True,https://www.apple.com/newsroom/2019/09/apple-introduces-dual-camera-iphone-11/
+Apple,iPhone 11 Pro 64GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/
+Apple,iPhone 11 Pro Max 64GB,1099.0,1099.0,0.0,True,https://www.apple.com/newsroom/2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/
+Apple,iPhone 12 mini 64GB,699.0,699.0,0.0,True,https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/
+Apple,iPhone 12 64GB,799.0,799.0,0.0,True,https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/
+Apple,iPhone 12 Pro 128GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/
+Apple,iPhone 12 Pro Max 128GB,1099.0,1099.0,0.0,True,https://www.apple.com/newsroom/2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/
+Apple,iPhone 13 mini 128GB,699.0,699.0,0.0,True,https://www.apple.com/newsroom/2021/09/apple-introduces-iphone-13-and-iphone-13-mini/
+Apple,iPhone 13 128GB,799.0,799.0,0.0,True,https://www.apple.com/newsroom/2021/09/apple-introduces-iphone-13-and-iphone-13-mini/
+Apple,iPhone 13 Pro 128GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/
+Apple,iPhone 13 Pro Max 128GB,1099.0,1099.0,0.0,True,https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/
+Apple,iPhone 14 128GB,799.0,799.0,0.0,True,https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/
+Apple,iPhone 14 Plus 128GB,899.0,899.0,0.0,True,https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/
+Apple,iPhone 14 Pro 128GB,1099.0,999.0,10.010010010010006,False,https://www.apple.com/newsroom/2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/
+Apple,iPhone 14 Pro Max 128GB,1199.0,1099.0,9.099181073703377,False,https://www.apple.com/newsroom/2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/
+Apple,iPhone 15 128GB,799.0,799.0,0.0,True,https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/
+Apple,iPhone 15 Plus 128GB,899.0,899.0,0.0,True,https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/
+Apple,iPhone 15 Pro 128GB,1099.0,999.0,10.010010010010006,False,https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/
+Apple,iPhone 15 Pro Max 256GB,1299.0,1199.0,8.340283569641361,False,https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/
+Apple,iPhone 16 128GB,799.0,799.0,0.0,True,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 256GB,849.0,899.0,-5.561735261401557,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 512GB,899.0,1099.0,-18.198362147406733,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 128GB,899.0,899.0,0.0,True,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 256GB,949.0,999.0,-5.005005005005003,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 512GB,999.0,1199.0,-16.680567139282733,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 128GB,999.0,999.0,0.0,True,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 256GB,1049.0,1099.0,-4.549590536851689,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 512GB,1099.0,1299.0,-15.39645881447267,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro Max 256GB,1199.0,1199.0,0.0,True,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro Max 512GB,1299.0,1399.0,-7.147962830593279,False,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPad Air 10.9-inch 64GB,599.0,599.0,0.0,True,https://www.apple.com/newsroom/2020/09/apple-unveils-all-new-ipad-air-with-a14-bionic-apples-most-advanced-chip/
+Apple,iPad 10.2-inch 32GB,329.0,329.0,0.0,True,https://www.apple.com/newsroom/2020/09/apple-introduces-eighth-generation-ipad-with-a-huge-jump-in-performance/
+Apple,iPad Mini 7.9-inch 64GB,399.0,399.0,0.0,True,https://www.apple.com/newsroom/2019/03/all-new-ipad-air-and-ipad-mini-deliver-dramatic-power-and-capability/
+Apple,iPad Pro 11-inch 128GB,799.0,799.0,0.0,True,https://www.apple.com/newsroom/2020/03/apple-unveils-new-ipad-pro-with-lidar-scanner-and-trackpad-support-in-ipados/
+Apple,iPad Pro 12.9-inch 128GB,999.0,999.0,0.0,True,https://www.apple.com/newsroom/2020/03/apple-unveils-new-ipad-pro-with-lidar-scanner-and-trackpad-support-in-ipados/
+Google,Pixel 8 128GB,699.0,699.0,0.0,True,https://blog.google/products/pixel/google-pixel-8-pro/
+Google,Pixel 9 128GB,799.0,799.0,0.0,True,https://blog.google/products/pixel/google-pixel-9-pro-xl/
+Samsung,Galaxy S24 128GB,799.0,800.0,-0.12499999999999734,True,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24 256GB,899.0,860.0,4.534883720930227,False,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24+ 256GB,999.0,1000.0,-0.10000000000000009,True,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24 Ultra 256GB,1299.0,1300.0,-0.07692307692307443,True,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Sony,Xperia 1 V 256GB,1699.0,1399.99,21.358009700069292,False,https://www.techradar.com/news/sony-xperia-1-v

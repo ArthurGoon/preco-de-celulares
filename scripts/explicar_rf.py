@@ -1,462 +1,146 @@
-#!/usr/bin/env python3
-"""SHAP out-of-fold para o benchmark Random Forest.
+"""O que a Random Forest usa para prever o preço, medido com valores SHAP.
 
-Cada observação é explicada por uma floresta treinada sem qualquer SKU do
-mesmo modelo comercial. SHAP é interpretado como contribuição preditiva, não
-como efeito causal.
+Cada aparelho é explicado por uma floresta que não viu nenhuma versão do mesmo modelo.
+SHAP mostra a contribuição para a previsão, não efeito causal.
 
-Gera:
-- dados/resultados/shap_importancia_features.csv
-- dados/resultados/shap_importancia_conceitos.csv
-- dados/resultados/shap_oof.csv
-- dados/resultados/shap_metricas.json
-- figuras/fig_shap_importancia_conceitos.pdf/png
-- figuras/fig_shap_beeswarm.pdf/png
-- figuras/fig_shap_ram.pdf/png
-- figuras/fig_shap_storage.pdf/png
-- figuras/fig_shap_front_mp.pdf/png
+Gera em dados/resultados/: shap_oof.csv, shap_importancia_conceitos.csv e shap_metricas.json.
+Gera em figuras/: 08_shap_importancia.png e 09_shap_por_aparelho.png.
+
+Uso:
+    python scripts/explicar_rf.py
 """
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
+from ajustar_modelo import N_SPLITS, OUT, ROOT, SEED, design_rf, load_modelo
+from joblib import Parallel, delayed
+from matplotlib.colors import LinearSegmentedColormap
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
-from statsmodels.nonparametric.smoothers_lowess import lowess
 
-from ajustar_modelo import (
-    N_SPLITS,
-    SEED,
-    design_rf,
-    load_modelo,
-)
-
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "dados" / "resultados"
 FIG = ROOT / "figuras"
+TINTA, LEVE, LINHA, VERDE, LARANJA = "#1f2421", "#5d645f", "#dfe1db", "#0f8f84", "#d9622b"
+
+CONCEITOS = {
+    "log_ram": "RAM",
+    "ram_dual": "RAM informada como faixa",
+    "storage_gb": "Armazenamento",
+    "storage_missing": "Armazenamento não informado",
+    "log_front_mp": "Câmera frontal",
+    "is_fold": "Dobrável",
+}
+FAIXAS = {
+    "entrada": "de entrada", "intermediario": "intermediário",
+    "intermediario_alto": "intermediário alto", "flagship": "topo de linha",
+}
 
 
-def conceito(nome: str) -> str:
-    if nome.startswith("company_group_"):
+def conceito(coluna: str) -> str:
+    if coluna.startswith("company_group_"):
         return "Marca"
-    if nome.startswith("processor_tier_"):
+    if coluna.startswith("processor_tier_"):
         return "Faixa do processador"
-
-    mapa = {
-        "log_ram": "RAM",
-        "ram_dual": "RAM informada como faixa",
-        "storage_gb": "Armazenamento",
-        "storage_missing": (
-            "Armazenamento não reportado"
-        ),
-        "log_front_mp": "Câmera frontal",
-        "is_fold": "Dobrável",
-    }
-    return mapa.get(nome, nome)
+    return CONCEITOS[coluna]
 
 
-def salvar_dependencia(
-    x: np.ndarray,
-    y: np.ndarray,
-    xlabel: str,
-    nome: str,
-) -> None:
-    ordem = np.argsort(x)
-    suav = lowess(
-        y[ordem],
-        x[ordem],
-        frac=0.35,
-        return_sorted=True,
-    )
+def rotulo(coluna: str) -> str:
+    if coluna.startswith("company_group_"):
+        return "Marca: " + coluna.removeprefix("company_group_")
+    if coluna.startswith("processor_tier_"):
+        return "Processador " + FAIXAS[coluna.removeprefix("processor_tier_")]
+    return CONCEITOS[coluna]
 
-    fig, ax = plt.subplots(
-        figsize=(6.8, 4.0)
-    )
-    ax.scatter(
-        x,
-        y,
-        s=12,
-        alpha=0.35,
-    )
-    ax.plot(
-        suav[:, 0],
-        suav[:, 1],
-        linewidth=1.5,
-    )
-    ax.axhline(
-        0,
-        linewidth=0.8,
-    )
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(
-        "contribuição SHAP out-of-fold (US$)"
-    )
-    fig.tight_layout()
 
-    fig.savefig(
-        FIG / f"{nome}.pdf",
-        bbox_inches="tight",
-    )
-    fig.savefig(
-        FIG / f"{nome}.png",
-        dpi=300,
-        bbox_inches="tight",
-    )
+def explicar_fold(X: pd.DataFrame, y: np.ndarray, tr: np.ndarray, te: np.ndarray):
+    rf = RandomForestRegressor(n_estimators=500, random_state=SEED, n_jobs=1).fit(X.iloc[tr], y[tr])
+    explicacao = shap.TreeExplainer(rf)(X.iloc[te], check_additivity=False)
+    previsto = rf.predict(X.iloc[te])
+    soma = explicacao.base_values.reshape(-1) + explicacao.values.sum(axis=1)
+    if np.abs(soma - previsto).max() > 0.01:
+        raise RuntimeError("Os valores SHAP não somam a previsão da floresta.")
+    return te, previsto, explicacao.base_values.reshape(-1), explicacao.values
+
+
+def figura_conceitos(tabela: pd.DataFrame) -> None:
+    t = tabela[tabela["mean_abs_shap_usd"] >= 1].iloc[::-1]
+    fig, ax = plt.subplots(figsize=(7.4, 3.4))
+    ax.barh(t["conceito"], t["mean_abs_shap_usd"], color=VERDE, height=0.62)
+    for i, v in enumerate(t["mean_abs_shap_usd"]):
+        ax.text(v + 4, i, f"US$ {v:.0f}", va="center", color=TINTA)
+    ax.set_xlim(0, t["mean_abs_shap_usd"].max() * 1.15)
+    ax.set_xlabel("Quanto a característica move a previsão, em média")
+    ax.set_title("A faixa do processador é o que mais move a previsão", loc="left", fontweight="bold")
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color=LINHA)
+    fig.savefig(FIG / "08_shap_importancia.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+def figura_aparelhos(X: pd.DataFrame, valores: np.ndarray, base: np.ndarray) -> None:
+    np.random.seed(SEED)  # o espalhamento dos pontos é sorteado
+    mapa = LinearSegmentedColormap.from_list("painel", [VERDE, "#c9ccc5", LARANJA])
+    explicacao = shap.Explanation(
+        values=valores, base_values=base, data=X.to_numpy(), feature_names=[rotulo(c) for c in X.columns])
+    shap.plots.beeswarm(explicacao, max_display=12, show=False, color=mapa, group_remaining_features=False)
+    ax = plt.gca()
+    ax.set_xlabel("Contribuição para a previsão (US$)")
+    ax.set_title("Cada ponto é um aparelho", loc="left", fontweight="bold")
+    barra = plt.gcf().axes[-1]
+    barra.set_ylabel("Valor da característica", labelpad=-10)
+    barra.set_yticklabels(["baixo", "alto"])
+    plt.savefig(FIG / "09_shap_por_aparelho.png", dpi=200, bbox_inches="tight")
+    plt.close()
 
 
 def main() -> None:
-    OUT.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-    FIG.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
+    FIG.mkdir(exist_ok=True)
+    plt.rcParams.update({
+        "font.family": ["Lato", "DejaVu Sans"], "font.size": 11, "axes.labelcolor": LEVE, "text.color": TINTA,
+        "xtick.color": LEVE, "ytick.color": TINTA, "axes.edgecolor": LINHA,
+    })
     df = load_modelo()
-    X = design_rf(df)
-    y = df["price_usd"].to_numpy()
-    groups = df["cluster"].to_numpy()
+    X, y = design_rf(df), df["price_usd"].to_numpy()
+    cv = GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
+    partes = Parallel(n_jobs=2)(
+        delayed(explicar_fold)(X, y, tr, te) for tr, te in cv.split(X, y, groups=df["cluster"]))
 
-    cv = GroupKFold(
-        n_splits=N_SPLITS,
-        shuffle=True,
-        random_state=SEED,
-    )
+    fold = np.zeros(len(df), dtype=int)
+    previsto, base = np.empty(len(df)), np.empty(len(df))
+    valores = np.empty(X.shape)
+    for k, (te, p, b, v) in enumerate(partes, start=1):
+        fold[te], previsto[te], base[te], valores[te] = k, p, b, v
+    if (fold == 0).any():
+        raise RuntimeError("Há aparelhos sem previsão fora da amostra.")
 
-    shap_oof = np.full(
-        (len(df), X.shape[1]),
-        np.nan,
-        dtype=float,
-    )
-    base_oof = np.full(
-        len(df),
-        np.nan,
-        dtype=float,
-    )
-    pred_oof = np.full(
-        len(df),
-        np.nan,
-        dtype=float,
-    )
-    fold_oof = np.full(
-        len(df),
-        -1,
-        dtype=int,
-    )
+    conceitos = np.array([conceito(c) for c in X.columns])
+    importancia = pd.DataFrame([
+        {"conceito": c, "mean_abs_shap_usd": np.abs(valores[:, conceitos == c].sum(axis=1)).mean()}
+        for c in dict.fromkeys(conceitos)
+    ]).sort_values("mean_abs_shap_usd", ascending=False)
+    importancia.to_csv(OUT / "shap_importancia_conceitos.csv", index=False)
 
-    folds = []
+    saida = pd.DataFrame({"fold": fold, "modelo": df["cluster"], "price_usd": y, "previsto_usd": previsto, "base_usd": base})
+    saida = pd.concat([saida, pd.DataFrame(valores, columns=[f"shap__{c}" for c in X.columns])], axis=1)
+    saida.round(2).to_csv(OUT / "shap_oof.csv", index=False)
 
-    for fold, (tr, te) in enumerate(
-        cv.split(
-            X,
-            y,
-            groups=groups,
-        ),
-        start=1,
-    ):
-        gtr = set(groups[tr])
-        gte = set(groups[te])
-        if gtr.intersection(gte):
-            raise RuntimeError(
-                f"vazamento de grupo no fold {fold}"
-            )
-
-        rf = RandomForestRegressor(
-            n_estimators=500,
-            random_state=SEED,
-            n_jobs=1,
-        )
-        rf.fit(
-            X.iloc[tr],
-            y[tr],
-        )
-
-        pred_oof[te] = rf.predict(
-            X.iloc[te]
-        )
-        fold_oof[te] = fold
-
-        explainer = shap.TreeExplainer(rf)
-        exp = explainer(
-            X.iloc[te],
-            check_additivity=False,
-        )
-
-        vals = np.asarray(
-            exp.values,
-            dtype=float,
-        )
-        if vals.ndim != 2:
-            raise RuntimeError(
-                "SHAP retornou dimensão inesperada."
-            )
-
-        shap_oof[te, :] = vals
-
-        b = np.asarray(exp.base_values)
-        if b.ndim == 0:
-            base_oof[te] = float(b)
-        else:
-            base_oof[te] = b.reshape(-1)
-
-        rmse_fold = float(
-            np.sqrt(
-                np.mean(
-                    (
-                        y[te]
-                        - pred_oof[te]
-                    )
-                    ** 2
-                )
-            )
-        )
-        folds.append(
-            {
-                "fold": fold,
-                "n_test": int(len(te)),
-                "groups_test": int(
-                    len(gte)
-                ),
-                "rmse_usd": rmse_fold,
-            }
-        )
-
-    if (
-        np.isnan(shap_oof).any()
-        or np.isnan(pred_oof).any()
-        or (fold_oof < 1).any()
-    ):
-        raise RuntimeError(
-            "Há observações sem resultado out-of-fold."
-        )
-
-    rmse = float(
-        np.sqrt(
-            np.mean(
-                (y - pred_oof) ** 2
-            )
-        )
-    )
-    mae = float(
-        np.mean(
-            np.abs(y - pred_oof)
-        )
-    )
-
-    feature_imp = pd.DataFrame(
-        {
-            "variavel": X.columns,
-            "mean_abs_shap_usd": np.mean(
-                np.abs(shap_oof),
-                axis=0,
-            ),
-        }
-    ).sort_values(
-        "mean_abs_shap_usd",
-        ascending=False,
-    )
-    feature_imp.to_csv(
-        OUT
-        / "shap_importancia_features.csv",
-        index=False,
-    )
-
-    grupos: dict[str, list[int]] = {}
-    for j, nome in enumerate(X.columns):
-        grupos.setdefault(
-            conceito(nome),
-            [],
-        ).append(j)
-
-    rows = []
-    for nome, idxs in grupos.items():
-        agregado = shap_oof[
-            :,
-            idxs,
-        ].sum(axis=1)
-        rows.append(
-            {
-                "conceito": nome,
-                "mean_abs_shap_usd": float(
-                    np.mean(
-                        np.abs(agregado)
-                    )
-                ),
-            }
-        )
-
-    concept_imp = pd.DataFrame(
-        rows
-    ).sort_values(
-        "mean_abs_shap_usd",
-        ascending=False,
-    )
-    concept_imp.to_csv(
-        OUT
-        / "shap_importancia_conceitos.csv",
-        index=False,
-    )
-
-    oof = pd.DataFrame(
-        {
-            "row": np.arange(len(df)),
-            "fold": fold_oof,
-            "cluster": groups,
-            "price_usd": y,
-            "pred_rf_oof": pred_oof,
-            "base_value": base_oof,
-        }
-    )
-    for j, nome in enumerate(X.columns):
-        oof[
-            f"shap__{nome}"
-        ] = shap_oof[:, j]
-
-    oof.to_csv(
-        OUT / "shap_oof.csv",
-        index=False,
-    )
-
-    metrics = {
-        "cv": "GroupKFold",
-        "agrupamento": (
-            "company_name | model_base"
-        ),
-        "n_splits": N_SPLITS,
-        "n_groups": int(
-            pd.Series(groups).nunique()
-        ),
-        "rmse_oof_usd": rmse,
-        "mae_oof_usd": mae,
-        "folds": folds,
-        "top_conceitos": (
-            concept_imp.head(5)
-            .to_dict(orient="records")
-        ),
+    erro = np.abs(y - previsto)
+    metricas = {
+        "validacao": "GroupKFold por modelo", "n_splits": N_SPLITS, "modelos": int(df["cluster"].nunique()),
+        "rmse_usd": float(np.sqrt(np.mean(erro**2))), "mae_usd": float(erro.mean()),
+        "erro_mediano_pct": float(np.median(erro / y) * 100),
     }
-    (
-        OUT / "shap_metricas.json"
-    ).write_text(
-        json.dumps(
-            metrics,
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-
-    p = concept_imp.sort_values(
-        "mean_abs_shap_usd",
-        ascending=True,
-    )
-    fig, ax = plt.subplots(
-        figsize=(7.2, 4.2)
-    )
-    ax.barh(
-        p["conceito"],
-        p["mean_abs_shap_usd"],
-    )
-    ax.set_xlabel(
-        "média de |SHAP| na predição (US$)"
-    )
-    ax.set_title(
-        "Random Forest: importância preditiva out-of-fold"
-    )
-    fig.tight_layout()
-    fig.savefig(
-        FIG
-        / "fig_shap_importancia_conceitos.pdf",
-        bbox_inches="tight",
-    )
-    fig.savefig(
-        FIG
-        / "fig_shap_importancia_conceitos.png",
-        dpi=300,
-        bbox_inches="tight",
-    )
-    plt.close(fig)
-
-    # O beeswarm do SHAP espalha os pontos com jitter aleatorio. Sem fixar a
-    # semente, cada execucao gera um PNG diferente, e a figura deixa de ser
-    # reproduzivel byte a byte junto com o resto do pipeline.
-    np.random.seed(SEED)
-    exp_all = shap.Explanation(
-        values=shap_oof,
-        base_values=base_oof,
-        data=X.to_numpy(),
-        feature_names=list(X.columns),
-    )
-    shap.plots.beeswarm(
-        exp_all,
-        max_display=15,
-        show=False,
-    )
-    plt.tight_layout()
-    plt.savefig(
-        FIG / "fig_shap_beeswarm.pdf",
-        bbox_inches="tight",
-    )
-    plt.savefig(
-        FIG / "fig_shap_beeswarm.png",
-        dpi=300,
-        bbox_inches="tight",
-    )
-    plt.close()
-
-    j_ram = list(X.columns).index(
-        "log_ram"
-    )
-    salvar_dependencia(
-        np.exp(
-            X["log_ram"].to_numpy()
-        ),
-        shap_oof[:, j_ram],
-        "RAM (GB)",
-        "fig_shap_ram",
-    )
-
-    j_storage = list(X.columns).index(
-        "storage_gb"
-    )
-    salvar_dependencia(
-        X["storage_gb"].to_numpy(),
-        shap_oof[:, j_storage],
-        "Armazenamento (GB)",
-        "fig_shap_storage",
-    )
-
-    j_front = list(X.columns).index(
-        "log_front_mp"
-    )
-    salvar_dependencia(
-        np.exp(
-            X["log_front_mp"].to_numpy()
-        ),
-        shap_oof[:, j_front],
-        "Câmera frontal (MP)",
-        "fig_shap_front_mp",
-    )
-
-    print(
-        "OK: SHAP out-of-fold gravado."
-    )
-    print(
-        f"  RMSE OOF RF = US$ {rmse:.1f}"
-    )
-    print(
-        concept_imp.head(8).to_string(
-            index=False
-        )
-    )
+    (OUT / "shap_metricas.json").write_text(json.dumps(metricas, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    figura_conceitos(importancia)
+    figura_aparelhos(X, valores, base)
+    print(json.dumps(metricas, ensure_ascii=False))
+    print(importancia.round(1).to_string(index=False))
 
 
 if __name__ == "__main__":

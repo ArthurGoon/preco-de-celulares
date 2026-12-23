@@ -1,62 +1,8 @@
 {
-  "cv": "GroupKFold",
-  "agrupamento": "company_name | model_base",
+  "validacao": "GroupKFold por modelo",
   "n_splits": 5,
-  "n_groups": 666,
-  "rmse_oof_usd": 151.9844912543058,
-  "mae_oof_usd": 99.1577920296797,
-  "folds": [
-    {
-      "fold": 1,
-      "n_test": 177,
-      "groups_test": 134,
-      "rmse_usd": 146.7338815366388
-    },
-    {
-      "fold": 2,
-      "n_test": 181,
-      "groups_test": 133,
-      "rmse_usd": 168.66093709889114
-    },
-    {
-      "fold": 3,
-      "n_test": 192,
-      "groups_test": 133,
-      "rmse_usd": 158.27031212510528
-    },
-    {
-      "fold": 4,
-      "n_test": 175,
-      "groups_test": 133,
-      "rmse_usd": 162.73836092911122
-    },
-    {
-      "fold": 5,
-      "n_test": 190,
-      "groups_test": 133,
-      "rmse_usd": 119.91021969700859
-    }
-  ],
-  "top_conceitos": [
-    {
-      "conceito": "Faixa do processador",
-      "mean_abs_shap_usd": 265.68102001749963
-    },
-    {
-      "conceito": "Câmera frontal",
-      "mean_abs_shap_usd": 59.17983989696711
-    },
-    {
-      "conceito": "RAM",
-      "mean_abs_shap_usd": 46.06151216581678
-    },
-    {
-      "conceito": "Dobrável",
-      "mean_abs_shap_usd": 39.243416790520776
-    },
-    {
-      "conceito": "Armazenamento",
-      "mean_abs_shap_usd": 38.84939667429638
-    }
-  ]
+  "modelos": 666,
+  "rmse_usd": 153.16796793721247,
+  "mae_usd": 99.71398629369345,
+  "erro_mediano_pct": 12.135798694059565
 }
