@@ -1,9 +1,7 @@
-#!/usr/bin/env python3
-"""Gera docs/dados.json, usado pelo painel interativo (docs/index.html).
+"""Gera docs/dados.json, usado pelo painel (docs/index.html).
 
-Para cada aparelho, grava o preço observado e o preço previsto só pelo hardware, sem usar a marca.
-A previsão é feita fora da amostra, com a mesma validação agrupada por modelo do restante do projeto.
-Também grava os coeficientes do modelo principal para a calculadora de preço.
+Tudo sai do modelo principal. O preço sugerido pela ficha técnica é o que o modelo estima para um
+aparelho igual em uma marca média. Assim, a média das diferenças de uma marca é o prêmio dela.
 
 Uso:
     python scripts/gerar_painel.py
@@ -11,74 +9,127 @@ Uso:
 from __future__ import annotations
 
 import json
+import math
 
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from ajustar_modelo import FORMULA, N_SPLITS, ROOT, SEED, load_modelo, load_tratados
+from ajustar_modelo import (
+    FORMULA,
+    N_SPLITS,
+    OUT,
+    ROOT,
+    SEED,
+    fit_ols_cluster,
+    load_modelo,
+    load_tratados,
+    pct,
+    premio_marca,
+)
 from sklearn.model_selection import GroupKFold
 
-FORMULA_HARDWARE = FORMULA.replace("C(company_group, Treatment('Oppo')) + ", "")
 FAIXAS = ["entrada", "intermediario", "intermediario_alto", "flagship"]
 FORMATOS = ["phone", "tablet", "foldable"]
+COLUNAS = ["nome", "marca", "modelo", "ano", "preco", "sugerido", "faixa", "ram", "armazenamento", "formato", "camera"]
 
 
-def previsto_pelo_hardware(df: pd.DataFrame) -> np.ndarray:
-    previsto = np.full(len(df), np.nan)
+def faixa(nome: str) -> str:
+    return f"C(processor_tier, Treatment('intermediario'))[T.{nome}]"
+
+
+def sugerido_pela_ficha(df: pd.DataFrame, m, premio: pd.DataFrame) -> pd.Series:
+    """Preço ajustado sem o prêmio da marca do próprio aparelho."""
+    log_premio = np.log1p(premio.set_index("marca")["premio_pct"] / 100)
+    return np.exp(m.fittedvalues - df["company_group"].map(log_premio))
+
+
+def folga(df: pd.DataFrame) -> dict:
+    """Faixa em que caem 8 de cada 10 erros, medida em modelos que o ajuste não viu."""
+    erro = np.empty(len(df))
     cv = GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
     for treino, teste in cv.split(df, groups=df["cluster"]):
-        modelo = smf.ols(FORMULA_HARDWARE, data=df.iloc[treino]).fit()
-        previsto[teste] = np.exp(modelo.predict(df.iloc[teste]))
-    return previsto
+        m = smf.ols(FORMULA, data=df.iloc[treino]).fit()
+        erro[teste] = df["log_price"].iloc[teste] - m.predict(df.iloc[teste])
+    dobravel = df["is_fold"].eq(1)
+    return {
+        "comum": np.quantile(erro[~dobravel], [0.1, 0.9]).tolist(),
+        "dobravel": np.quantile(erro[dobravel], [0.1, 0.9]).tolist(),
+    }
 
 
-def calculadora(df: pd.DataFrame) -> dict:
-    """Efeitos do modelo principal. A câmera entra como tabela, porque no modelo ela é uma spline."""
-    modelo = smf.ols(FORMULA, data=df).fit()
-    base = {"company_group": "Oppo", "processor_tier": "intermediario", "log_ram": np.log(8), "ram_dual": 0,
+def calculadora(df: pd.DataFrame, m, premio: pd.DataFrame) -> dict:
+    """Parcelas do modelo em log. O ponto de partida é uma marca média, com processador intermediário,
+    8 GB de RAM, 128 GB, câmera frontal de 16 MP, sem dobrar."""
+    base = {"company_group": "Oppo", "processor_tier": "intermediario", "log_ram": math.log(8), "ram_dual": 0,
             "storage_gb": 128.0, "storage_missing": 0, "front_mp": 16.0, "is_fold": 0}
 
     def log_preco(**muda) -> float:
-        return float(modelo.predict(pd.DataFrame([{**base, **muda}])).iloc[0])
+        return float(m.predict(pd.DataFrame([{**base, **muda}])).iloc[0])
 
+    log_premio = np.log1p(premio.set_index("marca")["premio_pct"] / 100)
     zero = log_preco()
-    marcas = sorted(df["company_group"].unique())
-    cameras = [int(v) for v in df["front_mp"].value_counts().loc[lambda n: n >= 10].index if float(v).is_integer()]
-    folga = np.quantile(modelo.resid, [0.1, 0.9])
     return {
-        "base": zero,
-        "marca": {m: log_preco(company_group=m) - zero for m in marcas},
+        "base": zero - float(log_premio["Oppo"]),
+        "marca": {marca: float(v) for marca, v in log_premio.sort_index().items()},
         "faixa": {f: log_preco(processor_tier=f) - zero for f in FAIXAS},
-        "camera": {str(c): log_preco(front_mp=float(c)) - zero for c in sorted(cameras)},
-        "log_ram": float(modelo.params["log_ram"]),
-        "armazenamento_gb": float(modelo.params["storage_gb"]),
-        "dobravel": float(modelo.params["is_fold"]),
-        "folga": [float(v) for v in folga],
+        "camera": {f"{c:g}": log_preco(front_mp=float(c)) - zero for c in sorted(df["front_mp"].unique())},
+        "log_ram": float(m.params["log_ram"]),
+        "armazenamento_gb": float(m.params["storage_gb"]),
+        "sem_armazenamento": float(m.params["storage_missing"]),
+        "dobravel": float(m.params["is_fold"]),
+        "folga": folga(df),
     }
+
+
+def caracteristicas(m) -> list[dict]:
+    """Diferença de preço ligada a cada característica, com IC de 95%."""
+    itens = [
+        ("Processador topo de linha", "contra intermediário", faixa("flagship"), 1.0),
+        ("Dobrável", "contra comum", "is_fold", 1.0),
+        ("Dobro de RAM", "8 GB contra 4 GB, por exemplo", "log_ram", math.log(2)),
+        ("Processador intermediário alto", "contra intermediário", faixa("intermediario_alto"), 1.0),
+        ("Mais 128 GB", "de armazenamento", "storage_gb", 128.0),
+        ("Processador de entrada", "contra intermediário", faixa("entrada"), 1.0),
+    ]
+    ic = m.conf_int()
+    return [
+        {"nome": nome, "detalhe": detalhe, "pct": pct(m.params[t] * k), "lo": pct(ic.loc[t, 0] * k), "hi": pct(ic.loc[t, 1] * k)}
+        for nome, detalhe, t, k in itens
+    ]
 
 
 def main() -> None:
     df, extra = load_modelo(), load_tratados()
     if not np.allclose(df["price_usd"], extra["price_usd"]):
-        raise SystemExit("as duas tabelas processadas não estão na mesma ordem")
-    previsto = previsto_pelo_hardware(df)
+        raise SystemExit("As tabelas processadas estão em ordens diferentes. Rode scripts/preprocessar.py.")
+    m = fit_ols_cluster(df)[0]
+    premio = premio_marca(df, m)
+    sugerido = sugerido_pela_ficha(df, m, premio)
     marcas = sorted(df["company_group"].unique())
+    modelos = pd.factorize(df["cluster"])[0].tolist()
     aparelhos = [
-        [t.model_name, marcas.index(t.company_group), int(t.year), int(t.price_usd), round(p),
+        [t.model_name, marcas.index(t.company_group), modelo, int(t.year), round(t.price_usd), round(s, 1),
          FAIXAS.index(t.processor_tier), None if t.ram_dual else t.ram_gb,
-         None if t.storage_missing else int(t.storage_gb), FORMATOS.index(t.form_factor)]
-        for t, p in zip(extra.itertuples(), previsto)
+         None if t.storage_missing else int(t.storage_gb), FORMATOS.index(t.form_factor), t.front_mp]
+        for t, modelo, s in zip(extra.itertuples(), modelos, sugerido)
     ]
+    metricas = json.loads((OUT / "metricas_modelo.json").read_text(encoding="utf-8"))
     saida = {
-        "colunas": ["nome", "marca", "ano", "preco", "previsto", "faixa", "ram", "armazenamento", "formato"],
-        "marcas": marcas, "aparelhos": aparelhos, "calculadora": calculadora(df),
+        "colunas": COLUNAS,
+        "marcas": marcas,
+        "aparelhos": aparelhos,
+        "modelos": int(df["cluster"].nunique()),
+        "explica": metricas["explicacao_fora_da_amostra"],
+        "premio": {
+            t.marca: {"pct": t.premio_pct, "lo": t.ic95_lo, "hi": t.ic95_hi, "modelos": t.modelos}
+            for t in premio.itertuples()
+        },
+        "caracteristicas": caracteristicas(m),
+        "calculadora": calculadora(df, m, premio),
     }
     destino = ROOT / "docs" / "dados.json"
-    destino.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    razao = df["price_usd"] / previsto
-    r2 = 1 - np.var(np.log(razao)) / np.var(df["log_price"])
-    print(f"{len(aparelhos)} aparelhos em {destino.relative_to(ROOT)}; R² fora da amostra só com hardware: {r2:.2f}")
-    print((razao.groupby(df["company_group"]).median() - 1).mul(100).round(0).sort_values().to_string())
+    destino.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"OK: {len(aparelhos)} versões em {destino.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
