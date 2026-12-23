@@ -32,3 +32,4 @@ Thumbs.db
 credentials.json
 *.pem
 .pytest_cache/
+.ruff_cache/
