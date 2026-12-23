@@ -1,5 +1,7 @@
 # O que define o preço de um celular: hardware ou marca?
 
+[![CI](https://github.com/ArthurGoon/preco-de-celulares/actions/workflows/ci.yml/badge.svg)](https://github.com/ArthurGoon/preco-de-celulares/actions/workflows/ci.yml)
+
 Análise de 915 versões de celulares (666 modelos, 2014 a 2025) com preço oficial de lançamento nos Estados Unidos.
 
 **[Abrir o painel interativo](https://arthurgoon.github.io/preco-de-celulares/)**: filtre por marca, ano e faixa de processador, veja quem cobra acima do que o hardware sugere e monte um aparelho para estimar o preço.
@@ -72,6 +74,7 @@ dados/fonte/         planilha original, nunca editada
 dados/processados/   tabelas geradas pelo tratamento
 dados/resultados/    coeficientes, métricas, robustez e SHAP
 scripts/             tratamento, modelos, explicabilidade e painel
+tests/               conferem se o painel repete os números do modelo
 docs/                painel interativo e documentação do método
 figuras/             figuras em PDF e PNG
 ```

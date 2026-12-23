@@ -15,9 +15,8 @@ import json
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from sklearn.model_selection import GroupKFold
-
 from ajustar_modelo import FORMULA, N_SPLITS, ROOT, SEED, load_modelo, load_tratados
+from sklearn.model_selection import GroupKFold
 
 FORMULA_HARDWARE = FORMULA.replace("C(company_group, Treatment('Oppo')) + ", "")
 FAIXAS = ["entrada", "intermediario", "intermediario_alto", "flagship"]

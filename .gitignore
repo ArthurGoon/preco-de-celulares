@@ -31,3 +31,4 @@ Thumbs.db
 .env.*
 credentials.json
 *.pem
+.pytest_cache/
