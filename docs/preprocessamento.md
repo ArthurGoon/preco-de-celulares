@@ -1,6 +1,6 @@
 # Pré-processamento: determinantes do preço de lançamento de celulares
 
-Este documento registra **cada decisão** do tratamento que gera o banco usado na modelagem. A planilha original `dados/fonte/Projeto_Celulares.xlsx` **não foi editada**. As 915 linhas entram todas. Tratamento = variáveis derivadas no código, não correção “na mão” da fonte.
+Este documento registra **cada decisão** do tratamento que gera a tabela usada no modelo. A planilha `dados/fonte/Projeto_Celulares.xlsx` é apenas lida, e as 915 linhas entram todas. A origem dela e as diferenças para a base pública estão em [dados/fonte](../dados/fonte/README.md).
 
 Reprodução: `python3 scripts/preprocessar.py`
 
@@ -8,7 +8,7 @@ Arquivos gerados em `dados/processados/`:
 
 | Arquivo | Conteúdo |
 |---|---|
-| `celulares_tratados.csv` | 915 × 39: originais de auditoria + derivadas |
+| `celulares_tratados.csv` | 915 linhas e 39 colunas: valores originais e variáveis derivadas |
 | `celulares_modelo.csv` | 915 linhas, só colunas candidatas ao modelo |
 | `mapeamento_processadores.csv` | As 217 strings de chip → família e faixa |
 | `dicionario_variaveis.csv` | Código de cada coluna derivada |
@@ -17,14 +17,14 @@ Arquivos gerados em `dados/processados/`:
 
 ## 1. Princípios (por que o tratamento é assim)
 
-O objetivo do projeto é **analisar os determinantes do preço de lançamento nos EUA** a partir de atributos técnicos e de hardware. O tratamento segue quatro regras:
+O objetivo do projeto é **entender o que acompanha o preço de lançamento em dólar**: ficha técnica e marca. O tratamento segue quatro regras:
 
-1. **Não se descarta observação.** Tablet, dobrável, SKU de 128/256/512 GB e erros de cadastro (ex.: iPhone 16 com A17) permanecem. O que muda de produto vira dummy ou fator, não filtro.
+1. **Não se descarta observação.** Tablet, dobrável, versões de 128/256/512 GB e erros de cadastro (ex.: iPhone 16 com A17) permanecem. O que muda de produto vira dummy ou fator, não filtro.
 2. **Não se usa identificador como regressora.** `Model Name` tem 908 valores em 915 linhas. Dummy de modelo saturaria o ajuste. O nome é etiqueta; extraímos o que tem estrutura (storage, form factor).
-3. **Cardinalidade alta vira mecanismo, não 200 dummies.** Processador (217 nomes, 55 com n = 1) e câmeras (91 grafias na traseira) são reduzidos ao que entra na BOM e no posicionamento de mercado (família/faixa do SoC; MP principal e número de módulos).
+3. **Cardinalidade alta vira mecanismo, não 200 dummies.** Processador (217 nomes, 55 com n = 1) e câmeras (91 grafias na traseira) são reduzidos ao que mais pesa no custo e no posicionamento de mercado (família/faixa do SoC; MP principal e número de módulos).
 4. **Parse lê token com unidade, não “todo número da célula”.** Em `12MP / 4K`, o 4 não é um sensor de 4 MP. Extraímos apenas padrões `NMP`.
 
-Nada disso é target encoding nem embedding: a análise precisa dizer *o que* no hardware encarece o aparelho, com incerteza.
+Nada disso é target encoding nem embedding: a análise precisa dizer *que item* da ficha acompanha o preço, com margem de erro.
 
 ---
 
@@ -32,7 +32,7 @@ Nada disso é target encoding nem embedding: a análise precisa dizer *o que* no
 
 | Tentação | Motivo de recusar |
 |---|---|
-| Apagar tablets (~101) ou dobráveis (35) | O enunciado veio com essa base. Controlamos com `is_tablet` / `is_fold`. |
+| Apagar tablets (101) ou dobráveis (38) | São parte do mercado das marcas. O formato entra como variável (`is_fold`), e a conta só com celulares comuns é um dos testes. |
 | “Corrigir” iPhone 16 de A17 para A18 | Erro de cadastro da fonte. Documenta-se; não se reescreve o banco. |
 | Imputar storage da Honor pela mediana | Missing 100% da marca = estrutural, não ao acaso. Dummy `storage_missing`. |
 | Dummy das 217 strings de processador | 138 chips com n ≤ 3: o coeficiente estima ruído. |
@@ -120,7 +120,7 @@ Sufixo `NGB` ou `NTB` no final do nome. 1 TB = 1024 GB (`iPad Pro 13-inch 2TB` �
 
 ### 5.2 `model_base`
 
-Nome sem o sufixo de storage. Serve para **agrupar SKUs** (iPhone 16 128/256/512 GB = o mesmo aparelho). 466 linhas pertencem a modelos com mais de um storage (210 modelos-base); são 459 se o agrupamento incluir a marca. Na modelagem: erro padrão clusterizado (ou intercepto aleatório) em `company_name + model_base`. Não é regressora de interesse.
+Nome sem o sufixo de storage. Serve para **agrupar versões** (iPhone 16 128/256/512 GB = o mesmo aparelho). 466 linhas pertencem a modelos com mais de um storage (210 modelos-base); são 459 se o agrupamento incluir a marca. Na modelagem: erro padrão clusterizado em `company_name + model_base`. Não é regressora de interesse.
 
 ### 5.3 “5G” no nome
 
@@ -134,7 +134,7 @@ Nome sem o sufixo de storage. Serve para **agrupar SKUs** (iPhone 16 128/256/512
 
 **Decisão extra.** `company_group` agrega **iQOO → Vivo** (3 linhas, todos tablets). iQOO é submarca da Vivo; n = 3 não sustenta dummy próprio.
 
-Referência natural no modelo: Oppo (mais frequente, n = 115) ou Samsung. Isso se decide na etapa de modelagem; as duas colunas já estão no CSV.
+A referência no ajuste é a Oppo, a mais frequente (n = 115). O prêmio de cada marca é medido contra a média das 17 marcas e não depende dessa escolha.
 
 `company_name` original permanece para auditoria.
 
@@ -147,7 +147,7 @@ Dummy de 217 níveis é inválido: 55 chips aparecem uma vez; 138 têm n ≤ 3. 
 **Decisão.** Duas derivadas, as duas com regra explícita (tabela completa em `mapeamento_processadores.csv`):
 
 1. **`processor_family`**: fornecedor/linha do SoC (8 níveis).
-2. **`processor_tier`**: faixa de mercado do componente (4 níveis), o que de fato entra na BOM.
+2. **`processor_tier`**: faixa de mercado do componente (4 níveis).
 
 Prefixos `Qualcomm` e `MediaTek` são o mesmo chip (`Snapdragon 8 Gen 2` = `Qualcomm Snapdragon 8 Gen 2`). `processor_norm` guarda a string já unificada, só para auditoria.
 
@@ -168,7 +168,7 @@ Prefixos `Qualcomm` e `MediaTek` são o mesmo chip (`Snapdragon 8 Gen 2` = `Qual
 
 ### 7.2 Faixa (`processor_tier`)
 
-A teoria: linhas 8 / 7 / 6 / 4 da Qualcomm (e o equivalente MediaTek/Samsung/Huawei) existem para **precificar o SoC**. Estimamos o efeito da faixa, não da grafia.
+As linhas 8 / 7 / 6 / 4 da Qualcomm (e as equivalentes de MediaTek, Samsung e Huawei) são a divisão de mercado do próprio fabricante do chip. A regra olha só o nome da linha, **nunca o preço do aparelho**. Como as faixas de cada fabricante não são iguais, o topo de linha foi testado só com Snapdragon e o resultado se mantém ([modelo.md](modelo.md), seção 7).
 
 | Faixa | n | Regra resumida |
 |---|---|---|
@@ -181,7 +181,7 @@ A teoria: linhas 8 / 7 / 6 / 4 da Qualcomm (e o equivalente MediaTek/Samsung/Hua
 
 Helio G90T/G99 ficam em `entrada`: são a linha de custo da MediaTek, mesmo quando “gamer” no marketing. Unisoc idem.
 
-**Uso no modelo.** Família *ou* faixa como fator principal do chip; as duas juntas colidem em parte com marca (Apple ≈ Bionic ≈ flagship). A escolha fina é da etapa de modelagem; as duas já estão prontas. As 217 strings crus **não** entram.
+**Uso no modelo.** Só a faixa entra. A família se confunde com a marca (todo Apple é Bionic).
 
 ---
 
@@ -236,13 +236,13 @@ Não se monta coluna “segunda câmera = 2 MP”: esse 2 MP não é o mesmo ite
 
 ## 9. Form factor: `is_fold`, `is_tablet`, `form_factor`
 
-A base mistura celular, tablet e dobrável. Peso 135 a 732 g e tela 5 a 14,6" não são o mesmo mercado. O enunciado fala em celulares; a solução honesta é **controlar**, não apagar.
+A base mistura celular, tablet e dobrável. Peso 135 a 732 g e tela 5 a 14,6" não são o mesmo mercado. A solução é **controlar**, não apagar.
 
 **Prioridade:** dobrável > tablet > phone. Um Mate X2 de 8" unfolded **não** é tablet.
 
 ### 9.1 Dobrável: dicionário, não só a palavra “fold”
 
-A heurística anterior por `fold`/`flip` no nome perdia Mate XT e Magic V (os mais caros). A lista agora cobre:
+Procurar só `fold` ou `flip` no nome deixaria de fora aparelhos caros, como Mate XT e Magic V. A lista cobre:
 
 - Samsung Z Fold / Z Flip (inclusive `Fold6` sem espaço)
 - Motorola Razr
@@ -252,11 +252,13 @@ A heurística anterior por `fold`/`flip` no nome perdia Mate XT e Magic V (os ma
 - Google Pixel 9 Pro Fold
 - Tecno Phantom V Fold/Flip
 - Infinix Zero Flip
+- OnePlus Open
+- Samsung W21 e W22, as versões chinesas do Z Fold2 e do Z Fold3
 - a palavra `unfold` na tela
 
 **Checagens.** Mate XT → foldable; MatePad → tablet (não casa com `Mate X`); Mate X2 (8,0" unfolded) → foldable, não tablet; iPad Mini 7,9" → tablet pelo nome.
 
-Resultado: **35 foldable**, **101 tablet**, **779 phone**.
+Resultado: **38 dobráveis**, **101 tablets**, **776 celulares comuns**.
 
 ### 9.2 Tablet
 
@@ -266,34 +268,28 @@ Nome com iPad / Pad / Tab / Tablet / Xpad / Megapad / MagicPad / MatePad, **ou**
 
 ## 10. O que entra no modelo (arquivo `celulares_modelo.csv`)
 
-Especificação **final**, depois do diagnóstico (VIF, BIC, log vs nível, concordância). Derivadas que não entram continuam em `celulares_tratados.csv` para auditoria.
-
-```
+```text
 log_price ~ company_group + processor_tier
-            + ram_gb + ram_dual
+            + log_ram + ram_dual
             + storage_gb + storage_missing
-            + front_mp + is_fold
+            + spline(front_mp, 4 graus de liberdade) + is_fold
 ```
 
-Erro padrão clusterizado em `company_name + model_base` (666 clusters). As duas colunas estão no CSV só para isso e não são regressoras.
+O erro-padrão é agrupado por `company_name + model_base` (666 grupos). As duas colunas estão no arquivo só para isso. As variáveis que não entram continuam em `celulares_tratados.csv`.
 
-### 10.1 O que saiu do modelo, e por quê
-
-| Saiu | Motivo |
+| Ficou fora | Motivo |
 |---|---|
-| `processor_family` (Bionic, Snapdragon, …) | Colinearidade perfeita: 97 Apple = 97 Bionic. VIF infinito. A **faixa** do chip (`processor_tier`) substitui. |
-| `is_tablet` | Não significativo; mediana de preço já era igual à de phone. BIC melhora sem o bloco tablet+ano. |
-| `year` / `year_c` | Sem tendência residual (p ≈ 0,25). Correlação bruta com preço ≈ 0. |
-| `back_mp_main`, `back_n` | Megapixel de marketing e nº de sensores absorvidos pela faixa do SoC. F do modelo cheio vs enxuto: p = 0,10. |
-| `front_n`, `front_4k` | Frontal dual é n = 14; 4K é quase dummy de iPhone Pro. |
-| `weight_g`, `screen_in`, `battery_mah` | Form factor colinear (VIF de tela ≈ 32). O que resta de tamanho está em `is_fold`. |
-| Preço **sem** log | 8 previsões negativas (mínimo −US$ 184), MAPE 28,6% vs 19,5%, sinal da frontal invertido. Efeito é percentual, não aditivo em USD. |
+| `processor_family` (Bionic, Snapdragon e outras) | Repete a marca: os 97 Apple são os 97 Bionic. |
+| `is_tablet` | Sem efeito além das outras variáveis (p = 0,37). A mediana de preço é igual à dos celulares comuns, US$ 429. |
+| `year_c` | Sem tendência depois da ficha (p = 0,94). |
+| `back_mp_main`, `back_n` | Sem efeito além da faixa do processador (p = 0,62 e 0,28). |
+| `front_n`, `front_4k` | Só 14 aparelhos têm duas câmeras frontais, e o 4K quase só marca iPhone Pro. |
+| `weight_g`, `screen_in`, `battery_mah` | Medem quase a mesma coisa. O que sobra de tamanho está em `is_fold`. |
+| Preço sem log | A conta em dólares gera 7 preços negativos (mínimo de −US$ 165) e erro percentual médio de 28%, contra 19%. |
 
-`front_mp` **fica**: tirá-la piora o ajuste (p ≈ 10⁻⁶). RAM, faixa, marca e fold também ficam (ΔBIC de +118 a +357 se saírem). O bloco de armazenamento pesa menos (+21) e `ram_dual` é o único termo que o BIC preferiria ver fora (−4,6): são duas linhas Huawei, e o custo de manter a distinção está declarado.
+O BIC (menor é melhor) piora ao tirar qualquer bloco: 378 pontos sem a faixa do processador, 345 sem a marca, 156 sem a RAM, 120 sem o dobrável, 35 sem a câmera frontal e 29 sem o armazenamento. A exceção é `ram_dual`, que marca só as duas linhas da Huawei com RAM em faixa.
 
-Não se aplica filtro de VIF: no modelo enxuto o máximo continua < 10. Honor × `storage_missing` (~6) é missing estrutural, não se dropa.
-
-Colunas de auditoria (`*_orig`, família do chip, tablet, ano, câmeras traseiras) ficam só em `celulares_tratados.csv`.
+O maior VIF, medida de sobreposição entre variáveis, é 6,3, em `storage_missing`. Ele vem da Honor, que nunca informa o armazenamento.
 
 ---
 
@@ -305,14 +301,13 @@ O script recusa gravar o CSV se alguma falhar:
 - todo processador com família e faixa (`nao_classificado` = 0)
 - 36 linhas `12MP / 4K` com `front_n = 1` e `front_mp = 12`
 - `Dual 32MP` / `Dual 60MP` com `front_n = 2`
-- Mate XT foldable; MatePad tablet; iPad Mini tablet; Z Fold foldable e não tablet; Mate X2 foldable e não tablet
+- Mate XT foldable; MatePad tablet; iPad Mini tablet; Z Fold, Mate X2, OnePlus Open, W21 e W22 dobráveis e não tablets
 - preço min 79 / max 2799
 - exatamente 2 linhas `ram_dual`
 
-A planilha `dados/fonte/Projeto_Celulares.xlsx` é apenas lida.
 
 ---
 
-## 12. Limitação que o tratamento não “resolve”
+## 12. Limitação que o tratamento não resolve
 
-O iPhone 16 permanece com A17 Bionic / A17 Pro na fonte. A família Bionic e a faixa flagship estão corretas *dado o cadastro*; o modelo de geração (A17 vs A18) não foi corrigido. Isso vai para a discussão como erro de registro, não como recodificação silenciosa.
+O iPhone 16 permanece com A17 Bionic / A17 Pro na fonte. A família Bionic e a faixa flagship estão corretas *dado o cadastro*; o modelo de geração (A17 vs A18) não foi corrigido. Como a faixa seria a mesma, o resultado não muda.

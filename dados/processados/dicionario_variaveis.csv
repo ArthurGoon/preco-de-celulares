@@ -4,7 +4,7 @@ company_name,categórica,"Marca original (18 níveis). Dummy no modelo, salvo se
 company_group,categórica,Marca com iQOO agregado a Vivo (n=3). Fator principal de marca.
 model_name,identificador,Nome comercial. Não é regressora. Só origem do storage e do model_base.
 model_base,agrupamento,Nome sem o sufixo de storage. Cluster de SKU / erro padrão robusto.
-price_usd,resposta,"Preço de lançamento nos EUA, em dólares. Parse de USD / vírgula / casas decimais."
+price_usd,resposta,"Preço de lançamento em dólares, da coluna dos EUA na base. Parse de USD / vírgula / casas decimais."
 log_price,resposta (transf.),Logaritmo natural de price_usd. Escala do modelo principal.
 year,numérica,"Ano de lançamento, 2014 a 2025."
 year_c,numérica,year − 2024. Tendência; intercepto = 2024.
@@ -27,6 +27,6 @@ back_n,numérica/fator,Nº de sensores traseiros com MP > 2 (ignora macro/depth 
 back_n_raw,numérica,"Contagem crua de tokens MP, inclusive 2 MP. Diagnóstico."
 back_has_telephoto,dummy,1 só se o texto cita telephoto/periscope (15 linhas). Opcional.
 back_has_ultrawide,dummy,1 só se o texto cita ultrawide. Opcional; cobertura baixa.
-is_fold,dummy,"Dobrável (dicionário: Z Fold/Flip, Razr, Find N, Mate X/XT, Magic V, etc.)."
+is_fold,dummy,"Dobrável (dicionário: Z Fold/Flip, Razr, Find N, Mate X/XT, Magic V, OnePlus Open, Galaxy W21/W22, etc.)."
 is_tablet,dummy,"Tablet por nome (Pad/Tab/iPad) ou tela ≥ 8"", excluindo fold."
 form_factor,categórica,foldable / tablet / phone. Prioridade fold > tablet > phone.

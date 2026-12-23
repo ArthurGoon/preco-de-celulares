@@ -1,0 +1,47 @@
+marca,aparelho,preco_publicado_usd,fonte
+Apple,iPhone X 64GB,999,https://www.apple.com/newsroom/2017/09/the-future-is-here-iphone-x/
+Apple,iPhone XS 64GB,999,https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/
+Apple,iPhone XS Max 64GB,1099,https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/
+Apple,iPhone XR 64GB,749,https://www.apple.com/newsroom/2018/09/apple-introduces-iphone-xr/
+Apple,iPhone 11 64GB,699,https://www.apple.com/newsroom/2019/09/apple-introduces-dual-camera-iphone-11/
+Apple,iPhone 11 Pro 64GB,999,https://www.apple.com/newsroom/2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/
+Apple,iPhone 11 Pro Max 64GB,1099,https://www.apple.com/newsroom/2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/
+Apple,iPhone 12 mini 64GB,699,https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/
+Apple,iPhone 12 64GB,799,https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/
+Apple,iPhone 12 Pro 128GB,999,https://www.apple.com/newsroom/2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/
+Apple,iPhone 12 Pro Max 128GB,1099,https://www.apple.com/newsroom/2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/
+Apple,iPhone 13 mini 128GB,699,https://www.apple.com/newsroom/2021/09/apple-introduces-iphone-13-and-iphone-13-mini/
+Apple,iPhone 13 128GB,799,https://www.apple.com/newsroom/2021/09/apple-introduces-iphone-13-and-iphone-13-mini/
+Apple,iPhone 13 Pro 128GB,999,https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/
+Apple,iPhone 13 Pro Max 128GB,1099,https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/
+Apple,iPhone 14 128GB,799,https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/
+Apple,iPhone 14 Plus 128GB,899,https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/
+Apple,iPhone 14 Pro 128GB,999,https://www.apple.com/newsroom/2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/
+Apple,iPhone 14 Pro Max 128GB,1099,https://www.apple.com/newsroom/2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/
+Apple,iPhone 15 128GB,799,https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/
+Apple,iPhone 15 Plus 128GB,899,https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/
+Apple,iPhone 15 Pro 128GB,999,https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/
+Apple,iPhone 15 Pro Max 256GB,1199,https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/
+Apple,iPhone 16 128GB,799,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 256GB,899,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 512GB,1099,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 128GB,899,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 256GB,999,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Plus 512GB,1199,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 128GB,999,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 256GB,1099,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro 512GB,1299,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro Max 256GB,1199,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPhone 16 Pro Max 512GB,1399,https://www.macrumors.com/2024/09/13/how-much-does-iphone-16-cost/
+Apple,iPad Air 10.9-inch 64GB,599,https://www.apple.com/newsroom/2020/09/apple-unveils-all-new-ipad-air-with-a14-bionic-apples-most-advanced-chip/
+Apple,iPad 10.2-inch 32GB,329,https://www.apple.com/newsroom/2020/09/apple-introduces-eighth-generation-ipad-with-a-huge-jump-in-performance/
+Apple,iPad Mini 7.9-inch 64GB,399,https://www.apple.com/newsroom/2019/03/all-new-ipad-air-and-ipad-mini-deliver-dramatic-power-and-capability/
+Apple,iPad Pro 11-inch 128GB,799,https://www.apple.com/newsroom/2020/03/apple-unveils-new-ipad-pro-with-lidar-scanner-and-trackpad-support-in-ipados/
+Apple,iPad Pro 12.9-inch 128GB,999,https://www.apple.com/newsroom/2020/03/apple-unveils-new-ipad-pro-with-lidar-scanner-and-trackpad-support-in-ipados/
+Google,Pixel 8 128GB,699,https://blog.google/products/pixel/google-pixel-8-pro/
+Google,Pixel 9 128GB,799,https://blog.google/products/pixel/google-pixel-9-pro-xl/
+Samsung,Galaxy S24 128GB,800,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24 256GB,860,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24+ 256GB,1000,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Samsung,Galaxy S24 Ultra 256GB,1300,https://www.gsmarena.com/here_is_the_samsung_galaxy_s24_series_pricing_breakdown-news-61263.php
+Sony,Xperia 1 V 256GB,1399.99,https://www.techradar.com/news/sony-xperia-1-v

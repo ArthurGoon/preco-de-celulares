@@ -1,16 +1,15 @@
-# CPI-U dos Estados Unidos
+# Dados auxiliares
 
-Arquivo auxiliar usado somente na análise de sensibilidade dos preços em moeda constante.
+## `conferencia_precos.csv`
+
+Preços de lançamento publicados pelo fabricante ou pela imprensa para 46 aparelhos da base, com o endereço de cada fonte. A amostra foi escolhida, não sorteada: 39 aparelhos da Apple, 4 da Samsung, 2 do Google e 1 da Sony, marcas com preço oficial nos Estados Unidos. A comparação com a base está em `dados/resultados/conferencia_precos.csv`.
+
+## `cpi_us_annual.csv`
+
+Índice de preços ao consumidor dos Estados Unidos, usado só para testar o resultado em dólares de 2025.
 
 - Série: Consumer Price Index for All Urban Consumers (CPI-U), All Items, U.S. city average.
-- Frequência usada: média anual.
-- Período: 2014 a 2025.
-- Base nesta tabela: 2013 = 100.
-- Fonte: U.S. Bureau of Labor Statistics (BLS), Price and Index Number Research, tabela anual atualizada em 17/07/2026.
-- Página da fonte: https://www.bls.gov/pir/spm/spm_chart_2025data.htm
+- Média anual de 2014 a 2025, com 2013 = 100.
+- Fonte: [U.S. Bureau of Labor Statistics](https://www.bls.gov/pir/spm/spm_chart_2025data.htm), tabela atualizada em 17/07/2026.
 
-A transformação é:
-
-`price_usd_2025 = price_usd * CPI_2025 / CPI_year`
-
-Como apenas razões entre índices são usadas, a base do índice não altera os preços reais resultantes.
+A conta é `preço em 2025 = preço * CPI de 2025 / CPI do ano`. Como só a razão entre os índices importa, o ano-base não muda o resultado.

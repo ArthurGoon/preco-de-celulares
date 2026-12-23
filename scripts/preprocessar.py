@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Pré-processamento do banco dados/fonte/Projeto_Celulares.xlsx.
 
 Não altera o arquivo original. Lê as 915 linhas, deriva variáveis e grava
@@ -14,8 +13,8 @@ from __future__ import annotations
 import csv
 import math
 import re
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -104,14 +103,14 @@ def parse_ram(s: str) -> tuple[float | None, int]:
     """Retorna (ram_gb, ram_dual). Dual (8GB / 12GB) → (None, 1)."""
     if "/" in s:
         return None, 1
-    m = re.search(r"([\d.]+)\s*GB", s, re.I)
+    m = re.search(r"([\d.]+)\s*GB", s, re.IGNORECASE)
     if not m:
         raise ValueError(f"RAM não parseada: {s!r}")
     return float(m.group(1)), 0
 
 
 def parse_storage(model_name: str) -> float | None:
-    m = re.search(r"(\d+)\s*(GB|TB)\s*$", model_name.strip(), re.I)
+    m = re.search(r"(\d+)\s*(GB|TB)\s*$", model_name.strip(), re.IGNORECASE)
     if not m:
         return None
     n = float(m.group(1))
@@ -121,14 +120,14 @@ def parse_storage(model_name: str) -> float | None:
 
 
 def model_base(model_name: str) -> str:
-    return re.sub(r"\s+\d+\s*(GB|TB)\s*$", "", model_name.strip(), flags=re.I)
+    return re.sub(r"\s+\d+\s*(GB|TB)\s*$", "", model_name.strip(), flags=re.IGNORECASE)
 
 
 # ---------------------------------------------------------------------------
 # Câmeras
 # ---------------------------------------------------------------------------
 
-MP_TOKEN = re.compile(r"(\d+(?:\.\d+)?)\s*MP", re.I)
+MP_TOKEN = re.compile(r"(\d+(?:\.\d+)?)\s*MP", re.IGNORECASE)
 
 
 def mp_tokens(spec: str) -> list[float]:
@@ -141,10 +140,10 @@ def parse_front_camera(spec: str) -> tuple[float, int, int]:
     if not toks:
         raise ValueError(f"front camera sem MP: {spec!r}")
     n = len(toks)
-    if re.search(r"\bdual\b", spec, re.I) and n == 1:
+    if re.search(r"\bdual\b", spec, re.IGNORECASE) and n == 1:
         n = 2
     front_mp = max(toks)
-    front_4k = 1 if re.search(r"4K", spec, re.I) else 0
+    front_4k = 1 if re.search(r"4K", spec, re.IGNORECASE) else 0
     return front_mp, n, front_4k
 
 
@@ -155,8 +154,8 @@ def parse_back_camera(spec: str) -> tuple[float, int, int, int, int]:
     back_mp_main = max(toks)
     back_n_raw = len(toks)
     back_n = sum(1 for x in toks if x > 2)
-    has_tele = 1 if re.search(r"telephoto|periscope", spec, re.I) else 0
-    has_uw = 1 if re.search(r"ultra[-\s]?wide|ultrawide", spec, re.I) else 0
+    has_tele = 1 if re.search(r"telephoto|periscope", spec, re.IGNORECASE) else 0
+    has_uw = 1 if re.search(r"ultra[-\s]?wide|ultrawide", spec, re.IGNORECASE) else 0
     return back_mp_main, back_n, back_n_raw, has_tele, has_uw
 
 
@@ -176,14 +175,16 @@ FOLD_RE = re.compile(
     Pro\s*Fold |
     Magic\s*Vs?\b | Magic\s*V\d |
     Mate\s*X(s)?(\s*\d|\d) | Mate\s*XT |
+    OnePlus\s*Open |
+    Galaxy\s*W2[12]\b |
     unfold
     """,
-    re.I | re.VERBOSE,
+    re.IGNORECASE | re.VERBOSE,
 )
 
 TABLET_NAME_RE = re.compile(
     r"iPad|\bPad\b|Pad\d|Tablet|\bTab\b|Xpad|Megapad|MagicPad|MatePad",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -412,7 +413,7 @@ DICTIONARY = [
     ("company_group", "categórica", "Marca com iQOO agregado a Vivo (n=3). Fator principal de marca."),
     ("model_name", "identificador", "Nome comercial. Não é regressora. Só origem do storage e do model_base."),
     ("model_base", "agrupamento", "Nome sem o sufixo de storage. Cluster de SKU / erro padrão robusto."),
-    ("price_usd", "resposta", "Preço de lançamento nos EUA, em dólares. Parse de USD / vírgula / casas decimais."),
+    ("price_usd", "resposta", "Preço de lançamento em dólares, da coluna dos EUA na base. Parse de USD / vírgula / casas decimais."),
     ("log_price", "resposta (transf.)", "Logaritmo natural de price_usd. Escala do modelo principal."),
     ("year", "numérica", "Ano de lançamento, 2014 a 2025."),
     ("year_c", "numérica", "year − 2024. Tendência; intercepto = 2024."),
@@ -435,7 +436,7 @@ DICTIONARY = [
     ("back_n_raw", "numérica", "Contagem crua de tokens MP, inclusive 2 MP. Diagnóstico."),
     ("back_has_telephoto", "dummy", "1 só se o texto cita telephoto/periscope (15 linhas). Opcional."),
     ("back_has_ultrawide", "dummy", "1 só se o texto cita ultrawide. Opcional; cobertura baixa."),
-    ("is_fold", "dummy", "Dobrável (dicionário: Z Fold/Flip, Razr, Find N, Mate X/XT, Magic V, etc.)."),
+    ("is_fold", "dummy", "Dobrável (dicionário: Z Fold/Flip, Razr, Find N, Mate X/XT, Magic V, OnePlus Open, Galaxy W21/W22, etc.)."),
     ("is_tablet", "dummy", "Tablet por nome (Pad/Tab/iPad) ou tela ≥ 8\", excluindo fold."),
     ("form_factor", "categórica", "foldable / tablet / phone. Prioridade fold > tablet > phone."),
 ]
@@ -444,7 +445,7 @@ DICTIONARY = [
 def write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         for row in rows:
             out = {}
@@ -488,14 +489,18 @@ def validate(rows: list[dict]) -> list[str]:
     assert mini and all(r["is_tablet"] == 1 for r in mini)
     msgs.append("iPad Mini (7.9\") classificado como tablet pelo nome")
 
-    zf = [r for r in rows if "Z Fold" in r["model_name"] or "Z Fold" in r["model_name"].replace("Fold6", "Fold 6")]
-    zf = [r for r in rows if re.search(r"Z Fold", r["model_name"], re.I)]
+    zf = [r for r in rows if re.search(r"Z Fold", r["model_name"], re.IGNORECASE)]
     assert zf and all(r["is_fold"] == 1 and r["is_tablet"] == 0 for r in zf)
     msgs.append(f"Galaxy Z Fold: {len(zf)} foldable, não tablet")
 
     x2 = [r for r in rows if r["model_name"] == "Mate X2"]
     assert x2 and x2[0]["is_fold"] == 1 and x2[0]["is_tablet"] == 0
     msgs.append("Mate X2 (8.0\" unfolded) é fold, não tablet")
+
+    # Dobráveis cujo nome não traz "fold" nem "flip". W21 e W22 são o Z Fold2 e o Z Fold3 da China.
+    sem_pista = [r for r in rows if re.search(r"OnePlus Open|Galaxy W2[12]", r["model_name"])]
+    assert len(sem_pista) == 3 and all(r["is_fold"] == 1 for r in sem_pista)
+    msgs.append("OnePlus Open, Galaxy W21 e W22 classificados como dobráveis")
 
     prices = [r["price_usd"] for r in rows]
     assert min(prices) == 79 and max(prices) == 2799
