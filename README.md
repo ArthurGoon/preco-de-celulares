@@ -77,7 +77,7 @@ figuras/      figuras em PNG
 
 **Ferramentas:** Python (pandas, statsmodels, scikit-learn, SHAP), R (ggplot2) e JavaScript no painel.
 
-Os dados têm licença Apache 2.0, descrita em [dados/fonte](dados/fonte/README.md). Projeto da disciplina de Laboratório de Estatística Aplicada, UFSCar, 2026.
+Os dados têm licença Apache 2.0, descrita em [dados/fonte](dados/fonte/README.md).
 
 <details>
 <summary>English summary</summary>
