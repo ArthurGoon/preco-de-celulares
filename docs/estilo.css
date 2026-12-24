@@ -123,6 +123,9 @@ h1 strong{font-weight:700;white-space:nowrap}
 #rx-frase{margin:14px 0;line-height:1.35}
 .principal{width:100%;background:var(--acima);color:#1c1108;font-weight:700;text-align:center;padding:11px;border-radius:4px;transition:background .15s}.principal:hover{background:#ff8b3f}
 .raiox .nota{margin-bottom:8px}
+.peca-a-peca{margin-bottom:14px}.peca-a-peca summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);list-style:none}
+.peca-a-peca summary::-webkit-details-marker{display:none}.peca-a-peca summary::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--acima);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.peca-a-peca[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.peca-a-peca .nota{margin-top:10px}
 
 #etiqueta{position:fixed;left:0;top:0;z-index:15;pointer-events:none;opacity:0;padding:9px 16px 9px 30px;max-width:430px;font-size:15px;line-height:1.35;display:grid;transition:opacity .12s}
 #etiqueta.visivel{opacity:1}#etiqueta>b{font-size:16px;line-height:1.2;margin-bottom:3px}
@@ -180,7 +183,7 @@ th,td{text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--linh
 
 @media(max-width:1360px){:root{--margem:24px}.vitrine{grid-template-columns:204px minmax(0,1fr) 344px;gap:0 24px}.cascata li{grid-template-columns:166px minmax(0,1fr) 68px}.raiox{padding:14px 14px 16px}.bancada{gap:0 32px;grid-template-columns:270px minmax(360px,1fr) 300px}.estado{gap:4px 10px;font-size:15px}.legenda{column-gap:12px}.cabeca h2{font-size:19px}.em-faixa .rotulo{padding:0 7px;font-size:14px}.colunas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1179px){
-  .vitrine{grid-template-columns:200px minmax(0,1fr)}.raiox{grid-column:1/-1;grid-row:auto;margin-top:28px;display:grid;grid-template-columns:260px 1fr;gap:0 32px}.raiox>*{grid-column:1}.cascata{grid-column:2!important;grid-row:1/7}
+  .vitrine{grid-template-columns:200px minmax(0,1fr)}.raiox{grid-column:1/-1;grid-row:auto;margin-top:28px;display:grid;grid-template-columns:260px 1fr;gap:0 32px}.raiox>*{grid-column:1}.peca-a-peca{grid-column:2!important;grid-row:1/7}
   .bancada{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.todas{grid-column:1/-1;margin-top:32px}
 }
 @media(min-width:760px) and (max-height:840px){.topo{padding-top:10px}.vitrine{padding-top:10px}.abertura{min-height:150px;padding-bottom:22px}.estado{min-height:28px}.cabeca{margin:2px 0 6px}.vistas button{padding:3px 12px}h1{font-size:clamp(26px,2.9vw,38px)}#apoio{margin-top:6px}.palco{height:clamp(452px,calc(100vh - 340px),700px)}}

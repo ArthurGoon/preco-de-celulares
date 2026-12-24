@@ -39,7 +39,7 @@
 <section id="vitrine" class="vitrine" aria-label="Painel de preços">
   <div class="abertura">
     <h1 id="frase">Com a mesma ficha técnica, um Apple custa <strong class="sobe">79% acima</strong> da média das marcas e um Infinix, <strong class="desce">32% abaixo</strong>.</h1>
-    <p id="apoio">A ficha técnica sozinha explica 80% da variação de preço entre 915 versões de celulares e tablets. <span class="extra">Cuidado com a Apple: sem a memória RAM na conta, a diferença cai de 79% para 37%.</span></p>
+    <p id="apoio">Cada retângulo é um aparelho. À direita da linha, ele custa mais do que a ficha técnica sugere. À esquerda, menos.</p>
   </div>
   <div class="filtros" role="group" aria-label="Filtros">
     <div id="abas">
@@ -94,9 +94,12 @@
         <p id="rx-distancia"></p>
       </div>
     </div>
-    <p class="nota">Começa em um intermediário de marca média, com 8&nbsp;GB, 128&nbsp;GB e câmera frontal de 16&nbsp;MP. Cada porcentagem multiplica o valor que vem de cima.</p>
-    <ol id="rx-cascata" class="cascata" aria-label="Do celular de partida até o preço cobrado"></ol>
     <p id="rx-frase"></p>
+    <details class="peca-a-peca">
+      <summary>Ver a conta, peça por peça</summary>
+      <p class="nota">Começa em um intermediário de marca média, com 8&nbsp;GB, 128&nbsp;GB e câmera frontal de 16&nbsp;MP. Cada porcentagem multiplica o valor que vem de cima.</p>
+      <ol id="rx-cascata" class="cascata" aria-label="Do celular de partida até o preço cobrado"></ol>
+    </details>
     <button type="button" id="rx-levar" class="principal">Trocar as peças deste aparelho</button>
   </aside>
 </section>
@@ -132,11 +135,11 @@
 </section>
 
 <section id="conta" class="conta-feita" aria-labelledby="conta-titulo">
-  <h2 id="conta-titulo">Como a conta foi feita e onde ela falha</h2>
+  <h2 id="conta-titulo">Como a conta foi feita</h2>
   <div class="colunas">
     <div>
       <h3>O preço sugerido</h3>
-      <p>Vem de uma regressão, um modelo que separa o peso de cada item no preço: processador, RAM, armazenamento, câmera frontal, se o aparelho dobra e a marca. O sugerido é o preço da mesma ficha em uma marca média. Os 80% são da variação do preço em escala logarítmica, medida em aparelhos que a conta não tinha visto.</p>
+      <p>Vem de uma regressão, um modelo que separa o peso de cada item no preço: processador, RAM, armazenamento, câmera frontal, se o aparelho dobra e a marca. O sugerido é o preço da mesma ficha em uma marca média. A ficha técnica sozinha explica 80% da variação de preço entre 915 versões de celulares e tablets, em escala logarítmica e em aparelhos que a conta não tinha visto.</p>
     </div>
     <div>
       <h3>A diferença não é só o nome da marca</h3>
