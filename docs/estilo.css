@@ -170,7 +170,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:600;padding:
 #m-marcas .preco{text-align:right}
 #m-marcas [aria-pressed=true]{background:var(--fundo3);font-weight:700}#m-marcas [aria-pressed=true] i{background:var(--acima)}
 #m-marcas .ausente{opacity:0;visibility:hidden}
-#m-ausentes{border-top:1px solid var(--linha);padding-top:8px;line-height:1.7}#m-ausentes button{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--linha2)}#m-ausentes button:hover{color:var(--tinta)}
+#m-ausentes span{white-space:nowrap}#m-ausentes{border-top:1px solid var(--linha);padding-top:8px;line-height:1.7}#m-ausentes button{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--linha2)}#m-ausentes button:hover{color:var(--tinta)}
 
 /* Como a conta foi feita */
 .conta-feita{margin-top:64px;padding-top:44px;border-top:1px solid var(--linha)}
@@ -187,6 +187,8 @@ th,td{text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--linh
   .bancada{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.todas{grid-column:1/-1;margin-top:32px}
 }
 @media(min-width:760px) and (max-height:840px){.topo{padding-top:10px}.vitrine{padding-top:10px}.abertura{min-height:150px;padding-bottom:22px}.estado{min-height:28px}.cabeca{margin:2px 0 6px}.vistas button{padding:3px 12px}h1{font-size:clamp(26px,2.9vw,38px)}#apoio{margin-top:6px}.palco{height:clamp(452px,calc(100vh - 340px),700px)}}
+@media(min-width:760px) and (pointer:coarse){.topo nav a{padding:11px 0}.vistas button{padding:9px 14px}.palco{height:max(530px,min(100vh - 398px,700px))}}
+@media(min-width:760px) and (max-width:900px){.topo{gap:16px;font-size:15px;white-space:nowrap}.topo nav{gap:18px}.pergunta{font-size:16px}.pergunta span{margin-left:8px}}
 @media(max-width:759px){
   :root{--margem:16px}
   html{scroll-padding-top:64px}

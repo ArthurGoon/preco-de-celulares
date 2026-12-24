@@ -7,6 +7,8 @@ const virgula = (v) => String(v).replace(".", ",");
 
 export function criarRaiox({ dados, aoEscolher }) {
   const c = dados.calculadora;
+  // Com o raio-x em duas colunas, a conta fechada deixaria metade do quadro vazia.
+  if (matchMedia("(min-width: 760px) and (max-width: 1179px)").matches) document.querySelector(".peca-a-peca").open = true;
 
   function mostrar(a) {
     const d = decompor(c, a);

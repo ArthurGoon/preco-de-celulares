@@ -101,7 +101,7 @@ export function criarMontagem(dados) {
     const semTipo = valores.filter((o) => !o.ok).map(({ l }) => l).sort((p, q) => p.i - q.i);
     $("m-marcas").style.height = `${comTipo.length * passo + 8}px`;
     fora.hidden = !semTipo.length;
-    fora.replaceChildren("Sem aparelho desse tipo na base. Trocar para: ", ...semTipo.flatMap((l, k) => [k ? ", " : "", el("button", { type: "button", onclick: () => mudar({ marca: l.i }) }, l.nome)]), ".");
+    fora.replaceChildren("Sem aparelho desse tipo na base. Trocar para:", ...semTipo.flatMap((l, k) => [" ", el("span", {}, el("button", { type: "button", onclick: () => mudar({ marca: l.i }) }, l.nome), k < semTipo.length - 1 ? "," : ".")]));
     const [topo, fim] = [comTipo[0], comTipo.at(-1)];
     $("m-titulo-marcas").textContent = comTipo.length > 1
       ? `A mesma ficha iria de ${dolar(arredondar(fim.v))} na ${fim.l.nome} a ${dolar(arredondar(topo.v))} na ${topo.l.nome}`

@@ -8,6 +8,7 @@ const LIMITE = 1.03; // maior distância em log: de −64% a +180%
 const MARCAS_X = [-0.5, 0, 0.5, 1, 1.5];
 const PRECOS = [100, 200, 400, 800, 1600];
 const TOPO = 34;
+const dedo = matchMedia("(pointer: coarse)");
 
 export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEscolherAparelho, aoSelecionarArea, aoApontar }) {
   const ctx = canvas.getContext("2d");
@@ -76,7 +77,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     const util = H - TOPO - 2;
     const abertas = escolhidas.size;
     const igual = util / marcas.length;
-    const fechada = abertas && abertas < marcas.length ? Math.min(igual, W < 500 ? 22 : 18.5) : igual;
+    const fechada = abertas && abertas < marcas.length ? Math.min(igual, dedo.matches ? 24.5 : 18.5) : igual;
     const aberta = abertas ? Math.min(210, (util - fechada * (marcas.length - abertas)) / abertas) : igual;
     let y = TOPO;
     for (const { s, media, modelos } of linhas) {
@@ -105,7 +106,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     }
     rotulos.classList.toggle("em-faixa", vista === "ficha");
     if (vista === "ficha") {
-      const alto = W < 500 ? 36 : 27;
+      const alto = dedo.matches ? 36 : 27;
       let [bx, by] = [8, 10];
       for (const s of prateleiras) {
         const w = s.botao.offsetWidth;
