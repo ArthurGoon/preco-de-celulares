@@ -88,7 +88,7 @@ export function criarMontagem(dados) {
     const valores = linhas.map((l) => ({ l, ok: tem.has(l.i), v: estimar(c, l.nome, ficha) })).sort((p, q) => q.ok - p.ok || q.v - p.v);
     const comTipo = valores.filter((o) => o.ok);
     const escala = ESCALAS.find((e) => e >= comTipo[0].v) ?? comTipo[0].v;
-    const passo = 27;
+    const passo = innerWidth < 760 ? 34 : 27;
     valores.forEach(({ l, ok, v }, k) => {
       l.botao.style.transform = `translateY(${Math.min(k, comTipo.length) * passo}px)`;
       l.botao.classList.toggle("ausente", !ok);

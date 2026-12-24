@@ -197,7 +197,7 @@ th,td{text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--linh
   .barras{height:44px}.lista{grid-template-columns:1fr 1fr;gap:4px 18px}.formatos button{padding:6px 2px}
   .estado{margin:8px 0 0;font-size:15px}.cabeca{flex-direction:column;align-items:stretch;gap:8px}.cabeca h2{font-size:19px}
   .vistas button{flex:1;text-align:center;padding:8px}
-  .palco{height:566px;margin:0 -16px;box-shadow:none}
+  .palco{height:606px;margin:0 -16px;box-shadow:none}
   .rotulo{width:78px;padding-left:8px;font-size:14px}.valor{width:46px;padding-right:8px;font-size:14px}
   .legenda #de-novo{margin-left:0;padding:6px 0}
   .raiox{display:block;margin:24px -16px 0;padding:18px 16px}
@@ -205,7 +205,7 @@ th,td{text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--linh
   .monte{margin-top:44px;padding-top:28px}
   .mini{display:block;position:sticky;top:0;z-index:7;margin:12px -16px 0;background:var(--papel);color:var(--papel-tinta);padding:8px 16px;font-size:20px;font-weight:700}
   .bancada{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin-top:16px}
-  .pendurada{display:none}#m-desenho{height:430px}
+  .pendurada{display:none}#m-desenho{height:430px}#m-marcas button{height:34px}
   .opcoes.faixa{grid-template-columns:1fr 1fr}
   .colunas{grid-template-columns:1fr}.conta-feita{margin-top:40px;padding-top:28px}
   table{font-size:14px}

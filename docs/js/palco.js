@@ -105,14 +105,15 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     }
     rotulos.classList.toggle("em-faixa", vista === "ficha");
     if (vista === "ficha") {
+      const alto = W < 500 ? 36 : 27;
       let [bx, by] = [8, 10];
       for (const s of prateleiras) {
         const w = s.botao.offsetWidth;
-        if (bx + w > W - 4) [bx, by] = [8, by + 30];
-        Object.assign(s.para, { bx, by, bh: 27 });
+        if (bx + w > W - 4) [bx, by] = [8, by + alto + (W < 500 ? 5 : 3)];
+        Object.assign(s.para, { bx, by, bh: alto });
         bx += w + 5;
       }
-      faixaDeMarcas = by + 34;
+      faixaDeMarcas = by + alto + 7;
       const h = limitar(W / 58, 8.5, 13);
       for (const p of pontos) Object.assign(p.para, { x: xFicha(p.a.sugerido), y: yPreco(p.a.preco), h: p.para.luz ? h : h * 0.72 });
     }
