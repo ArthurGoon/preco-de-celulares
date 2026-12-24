@@ -2,20 +2,24 @@
 
 [![CI](https://github.com/ArthurGoon/preco-de-celulares/actions/workflows/ci.yml/badge.svg)](https://github.com/ArthurGoon/preco-de-celulares/actions/workflows/ci.yml)
 
-Dois celulares com ficha técnica parecida podem ter preços muito diferentes. Este projeto separa quanto do preço acompanha o hardware e quanto acompanha a marca, em 915 versões de aparelhos lançadas entre 2014 e 2025.
+Dois celulares com ficha técnica parecida podem ter preços muito diferentes. Este projeto separa quanto do preço acompanha o hardware e quanto acompanha a marca, em 915 versões de celulares e tablets lançadas entre 2014 e 2025.
 
-Para quem compara aparelhos ou planeja um lançamento, a conta mostra quanto o mercado costuma pagar por cada melhoria na ficha e em que marcas o preço passa disso.
+[![Painel com 915 aparelhos que andam do preço que a ficha sugere até o preço cobrado, filtros e a montagem de um celular](docs/painel.gif)](https://arthurgoon.github.io/preco-de-celulares/)
 
-**[Abrir o painel interativo](https://arthurgoon.github.io/preco-de-celulares/)**: filtre por marca, ano e processador, veja quem cobra acima do que a ficha sugere e monte um aparelho para estimar o preço.
+### **[Abrir o painel interativo](https://arthurgoon.github.io/preco-de-celulares/)**
 
-[![Painel com a diferença de preço de cada marca para a mesma ficha técnica e a comparação entre preço cobrado e sugerido](figuras/painel.png)](https://arthurgoon.github.io/preco-de-celulares/)
+- **Compare as marcas.** Cada telinha é um aparelho e vai do preço que a ficha sugere até o preço cobrado. Marca, ano, processador, formato e preço filtram tudo ao mesmo tempo.
+- **Ache o seu aparelho.** O preço dele aparece peça por peça: processador, memória, armazenamento, câmera e marca.
+- **Monte outro.** Troque as peças e veja o preço estimado, com a margem de erro, e quanto cada marca cobraria pela mesma ficha.
+
+[![Montagem de um celular: peças à escolha, preço estimado com a margem de erro e a mesma ficha em cada marca](docs/montagem.png)](https://arthurgoon.github.io/preco-de-celulares/#monte)
 
 ## Resultado
 
 - **O hardware pesa mais.** A ficha técnica (processador, memória RAM, armazenamento, câmera frontal e se o aparelho dobra) explica 80% da variação de preço em modelos que a conta não tinha visto. A marca sozinha explica 35%, e as duas juntas, 87%.
 - **A marca também conta.** Com a mesma ficha, Sony custa 85% e Apple 79% acima da média das 17 marcas. Na outra ponta, Realme e Infinix custam 31% e 32% abaixo.
-- **O processador é o item mais caro da ficha.** Um aparelho com chip topo de linha custa 77% mais que um intermediário. Um dobrável, 65% mais. Com o dobro de RAM, 38% mais.
-- **Algumas marcas são caras por causa da ficha técnica.** A Huawei passa de 118% para 24% acima da média quando se comparam aparelhos iguais.
+- **O processador separa as faixas de preço.** Um aparelho com chip topo de linha custa 77% mais que um intermediário com o resto igual. Um dobrável, 65% mais. Com o dobro de RAM, 38% mais.
+- **Algumas marcas são caras por causa da ficha técnica.** A Huawei passa de 118% para 24% acima da média quando se compara a mesma ficha.
 
 ![Diferença de preço de cada marca para a média, antes e depois de igualar a ficha técnica](figuras/05_premio_por_marca.png)
 
@@ -47,9 +51,10 @@ As duas marcas ficam no topo em todos os testes, mas o tamanho da diferença da 
 ## Limites
 
 - São associações, não efeitos causais. Qualidade da tela e das câmeras, material, sistema e anos de atualização não estão na base e entram na diferença de cada marca.
-- Os preços são os informados na base. Em 46 preços comparados com anúncios da época, 33 eram iguais e os outros diferiam 9% na mediana. Várias marcas chinesas não vendem oficialmente nos Estados Unidos, então o preço em dólar delas é uma referência, não um preço de loja.
+- Os preços são os informados na base. Em 46 preços comparados com anúncios da época, 39 deles da Apple, 33 eram iguais e os outros diferiam 9% na mediana. Várias marcas chinesas não vendem oficialmente nos Estados Unidos, então o preço em dólar delas é uma referência, não um preço de loja.
 - Sony (9 modelos), Nokia (7), Lenovo (10) e Xiaomi (12) têm poucos aparelhos. Os da Sony são três linhas em três gerações.
 - Em 152 versões a base não informa o armazenamento, incluindo todas as da Honor.
+- A faixa de erro da montagem cobre 8 de cada 10 preços na base toda. Em algumas marcas, como a Oppo, cobre menos.
 
 ## Como rodar
 
@@ -57,7 +62,7 @@ As duas marcas ficam no topo em todos os testes, mas o tamanho da diferença da 
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
 make            # tratamento, modelos, testes de robustez, SHAP, figuras e dados do painel
-make testes     # confere se o painel e este texto repetem os números do modelo
+make testes     # confere se o painel e este texto repetem os números do modelo (usa Node 20 ou mais novo)
 ```
 
 As figuras em R pedem `Rscript` com `ggplot2`, `dplyr` e `scales`. As versões usadas estão em `requirements-lock.txt`. Para abrir o painel localmente, rode `python -m http.server -d docs` e acesse `http://localhost:8000`.
