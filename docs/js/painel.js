@@ -43,7 +43,10 @@ function iniciar(dados) {
 
   const palco = criarPalco({
     raiz: $("palco"), canvas: $("telas"), rotulos: $("rotulos"), dados,
-    aoEscolherMarca: (i) => alternar(f.marcas, i),
+    aoEscolherMarca: (i) => {
+      // Todas as marcas marcadas é o mesmo que nenhuma.
+      if (f.marcas.size === marcas.length - 1 && !f.marcas.has(i)) { f.marcas.clear(); atualizar(); } else alternar(f.marcas, i);
+    },
     aoEscolherAparelho: escolherNaMao,
     aoSelecionarArea: (ids) => { f.area = ids; atualizar(); },
     aoApontar: mostrarEtiqueta,
@@ -98,6 +101,7 @@ function iniciar(dados) {
     faixas.atualizar(f.faixas, contar(passam("faixas"), "faixa", 4));
     formatos.atualizar(f.formatos, contar(passam("formatos"), "formato", 3));
     mostrarAtivos(acesos);
+    if (!aparelho && !acesos.length) escolher(deAbertura);
     if (acesos.length && !(naMao && acesos.includes(aparelho))) {
       naMao = false;
       const tipico = inteira && !f.marcas.size ? deAbertura : representante(acesos);
@@ -164,7 +168,8 @@ function iniciar(dados) {
     }
     apoio.textContent = f.area || f.preco[0] > 0 || f.preco[1] < N_PRECOS - 1
       ? "Escolher pelo preço puxa essa média: os mais caros tendem a ficar acima do que a ficha sugere, e os mais baratos, abaixo."
-      : "A média é da distância de cada aparelho até o preço que a ficha dele sugere.";
+      : acesos.length === 1 ? "A ficha ao lado mostra de onde vem cada parte do preço."
+        : "Nessa média cada aparelho pesa igual, então as marcas com mais aparelhos no filtro puxam o resultado.";
     const grupos = [...f.marcas].map((i) => [marcas[i], acesos.filter((a) => a.marca === i)]);
     if (grupos.length > 1 && grupos.length <= 3 && grupos.every(([, g]) => new Set(g.map((a) => a.modelo)).size >= MINIMO_MODELOS)) {
       const medias = grupos.map(([nome, g]) => [nome, 100 * diferencaMedia(g)]).sort((a, b) => b[1] - a[1]);
@@ -187,7 +192,7 @@ function iniciar(dados) {
     const { width, height } = d.getBoundingClientRect();
     // Fica fora da prateleira apontada e não cobre a coluna das porcentagens.
     const esq = Math.max(8, Math.min(e.clientX - width / 2, livre.direita - width));
-    const topo = livre.topo - height - 6 > 8 ? livre.topo - height - 6 : livre.base + 6;
+    const topo = livre.topo - height - 6 > livre.limite ? livre.topo - height - 6 : livre.base + 6;
     d.style.transform = `translate(${esq}px, ${topo}px)`;
   }
 
@@ -197,8 +202,8 @@ function iniciar(dados) {
     const g = vazio();
     const indices = (chave, nomes) => new Set((q.get(chave) ?? "").split(",").map((n) => nomes.indexOf(n)).filter((i) => i >= 0));
     const intervalo = (chave, padrao) => {
-      const v = (q.get(chave) ?? "").split("-").map(Number);
-      return v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= padrao[1]) && v[0] <= v[1] && q.has(chave) ? v : padrao;
+      const v = /^\d+-\d+$/.test(q.get(chave) ?? "") ? q.get(chave).split("-").map(Number) : padrao;
+      return v[0] <= v[1] && v[1] <= padrao[1] ? v : padrao;
     };
     return { ...g, marcas: indices("marca", marcas), faixas: indices("chip", FAIXAS), formatos: indices("formato", FORMATOS), ano: intervalo("ano", g.ano), preco: intervalo("preco", g.preco) };
   }

@@ -43,13 +43,19 @@ def sugerido_pela_ficha(df: pd.DataFrame, m, premio: pd.DataFrame) -> pd.Series:
     return np.exp(m.fittedvalues - df["company_group"].map(log_premio))
 
 
-def folga(df: pd.DataFrame) -> dict:
-    """Faixa em que caem 8 de cada 10 erros, medida em modelos que o ajuste não viu."""
+def erros_fora_da_amostra(df: pd.DataFrame) -> np.ndarray:
+    """Erro em log de cada versão, medido em modelos que o ajuste não viu."""
     erro = np.empty(len(df))
     cv = GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
     for treino, teste in cv.split(df, groups=df["cluster"]):
         m = smf.ols(FORMULA, data=df.iloc[treino]).fit()
         erro[teste] = df["log_price"].iloc[teste] - m.predict(df.iloc[teste])
+    return erro
+
+
+def folga(df: pd.DataFrame) -> dict:
+    """Faixa em que caem 8 de cada 10 erros."""
+    erro = erros_fora_da_amostra(df)
     dobravel = df["is_fold"].eq(1)
     return {
         "comum": np.quantile(erro[~dobravel], [0.1, 0.9]).tolist(),

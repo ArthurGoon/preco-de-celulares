@@ -76,7 +76,7 @@ export function criarMontagem(dados) {
       ...reais.map((v) => el("i", { class: "real", style: `left:${x(v)}` })),
       el("i", { class: "estimado", style: `left:${x(valor)}` }),
       ...[baixo, alto].map((v) => el("span", { style: `left:clamp(30px,${x(v)},100% - 30px)` }, dolar(arredondar(v)))));
-    $("m-folga").textContent = `O preço real cai na faixa marrom em 8 de cada 10 aparelhos.`;
+    $("m-folga").textContent = `Na base toda, 8 de cada 10 preços reais caem na faixa marrom. Em algumas marcas, como a Oppo, são menos.`;
     const [a, b] = [Math.min(...reais), Math.max(...reais)];
     const deste = `${FORMATOS[ficha.formato].toLowerCase()} com processador ${FAIXAS[ficha.faixa].toLowerCase()}`;
     $("m-reais").textContent = tipo.length === 1 ? `Na base há uma versão assim da ${marcas[ficha.marca]} (${deste}): ${dolar(a)}.`
@@ -136,13 +136,16 @@ export function criarMontagem(dados) {
       faixa: (v) => `processador ${FAIXAS[v].toLowerCase()}`, formato: (v) => FORMATOS[v].toLowerCase(), ram: (v) => `${gigas(v)} de RAM`,
       armazenamento: (v) => (v === null ? "armazenamento sem dado" : `${gigas(v)} de armazenamento`), camera: (v) => `câmera frontal de ${String(v).replace(".", ",")} MP`,
     };
-    const junto = antes ? Object.keys(nomes).filter((k) => !(k in pedido) && depois[k] !== antes[k]).map((k) => nomes[k](depois[k])) : [];
+    const queria = { ...antes, ...pedido };
+    const junto = antes ? Object.keys(nomes).filter((k) => depois[k] !== queria[k]).map((k) => nomes[k](depois[k])) : [];
     $("m-junto").hidden = !junto.length;
-    $("m-junto").textContent = junto.length ? `Mudou junto: ${junto.join(", ")}. É o que a ${marcas[depois.marca]} tem nesse tipo.` : "";
+    $("m-junto").textContent = junto.length ? `Mudou junto: ${junto.join(", ")}, como é comum na ${marcas[depois.marca]} nesse tipo de aparelho.` : "";
   }
 
   function mudar(pedido) {
-    const { ficha: nova, tipo, opcoes } = completarFicha(lista, { ...ficha, ...pedido });
+    // Outro tipo de aparelho começa com a câmera mais comum dele.
+    const outroTipo = ["marca", "faixa", "formato"].some((k) => k in pedido);
+    const { ficha: nova, tipo, opcoes } = completarFicha(lista, { ...ficha, ...(outroTipo && { camera: null }), ...pedido });
     avisar(ficha, nova, pedido);
     ficha = nova;
     const valor = preco(ficha);
@@ -170,5 +173,5 @@ export function criarMontagem(dados) {
   }).observe($("m-desenho"));
 
   mudar({ marca: marcas.indexOf("Samsung"), faixa: 3, formato: 0, ram: 8, armazenamento: 256 });
-  return { levar: (a) => mudar({ marca: a.marca, faixa: a.faixa, formato: a.formato, ram: a.ram, armazenamento: a.armazenamento }) };
+  return { levar: (a) => mudar({ marca: a.marca, faixa: a.faixa, formato: a.formato, ram: a.ram, armazenamento: a.armazenamento, camera: a.camera }) };
 }

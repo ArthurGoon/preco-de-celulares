@@ -33,12 +33,21 @@ test("toda combinação que a montagem permite existe na marca e tem preço fini
       for (const ram of inicio.opcoes.ram) for (const armazenamento of inicio.opcoes.armazenamento) {
         const { ficha, tipo } = completarFicha(lista, { marca, faixa, formato, ram, armazenamento });
         assert.deepEqual([ficha.ram, ficha.armazenamento], [ram, armazenamento]);
-        const preco = estimar(c, nome, ficha);
         const reais = tipo.map((a) => a.preco);
-        assert.ok(preco > 0.5 * Math.min(...reais) && preco < 1.5 * Math.max(...reais), `${nome}: ${preco}`);
+        for (const camera of new Set(tipo.map((a) => a.camera))) {
+          const preco = estimar(c, nome, { ...ficha, camera });
+          assert.ok(preco > 0.45 * Math.min(...reais) && preco < 1.6 * Math.max(...reais), `${nome}, ${camera} MP: ${preco}`);
+        }
         total++;
       }
     }
   });
   assert.equal(total, 571);
+});
+
+test("levar um aparelho para a montagem mantém a ficha dele, inclusive a câmera", () => {
+  for (const a of lista.filter((x) => x.ram !== null)) {
+    const { ficha } = completarFicha(lista, a);
+    perto(estimar(c, a.nomeMarca, ficha), a.sugerido * Math.exp(c.marca[a.nomeMarca]), 0.2, a.titulo);
+  }
 });

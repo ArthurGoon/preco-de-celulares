@@ -52,9 +52,9 @@ export function criarRaiox({ dados, aoEscolher }) {
     $("rx-cascata").replaceChildren(...linhas);
     const r = Math.round(Math.expm1(d.resto) * 100);
     const { pct: media, lo, hi } = dados.premio[a.nomeMarca];
-    const daMarca = lo < 0 && hi > 0 ? `${a.nomeMarca} fica perto da média das marcas.`
+    const daMarca = lo < 0 && hi > 0 ? `Não dá para dizer se a ${a.nomeMarca} cobra acima ou abaixo da média das marcas.`
       : `${a.nomeMarca} cobra em média ${Math.abs(Math.round(media))}% ${media > 0 ? "acima" : "abaixo"} da ficha.`;
-    $("rx-frase").textContent = `${daMarca} ${Math.abs(r) <= 3 ? "Este aparelho segue essa média." : `Este aparelho sai ${Math.abs(r)}% ${r > 0 ? "mais caro" : "mais barato"} que isso.`}`;
+    $("rx-frase").textContent = `${daMarca} ${Math.abs(r) <= 3 ? "Este aparelho segue a média dela." : `Este aparelho sai ${Math.abs(r)}% ${r > 0 ? "mais caro" : "mais barato"} que o comum nela.`}`;
   }
 
   // Busca com lista de sugestões.

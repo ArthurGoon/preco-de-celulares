@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from ajustar_modelo import OUT, fit_ols_cluster, load_modelo, premio_marca
-from gerar_painel import FAIXAS, FORMATOS, sugerido_pela_ficha
+from gerar_painel import FAIXAS, FORMATOS, erros_fora_da_amostra, sugerido_pela_ficha
 
 DOBRAVEL = FORMATOS.index("foldable")
 
@@ -106,6 +106,15 @@ def test_calculadora_nao_da_preco_absurdo(painel, aparelhos):
             assert 0.5 * tipo["preco"].min() < preco < 1.5 * tipo["preco"].max(), (marca, faixa, formato, ram, armazenamento)
             total += 1
     assert total == 571
+
+
+def test_faixa_de_erro_cobre_8_em_10_na_base_e_menos_na_oppo(painel, dados):
+    folga, dobravel = painel["calculadora"]["folga"], dados["is_fold"].eq(1)
+    baixo, alto = (np.where(dobravel, folga["dobravel"][i], folga["comum"][i]) for i in (0, 1))
+    erro = erros_fora_da_amostra(dados)
+    dentro = pd.Series((erro >= baixo) & (erro <= alto))
+    assert dentro.mean() == pytest.approx(0.8, abs=0.01)
+    assert dentro.groupby(dados["company_group"].to_numpy()).mean()["Oppo"] < 0.65
 
 
 def numeros_dos_textos():

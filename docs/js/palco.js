@@ -88,7 +88,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
       s.botao.textContent = s.nome + (premio[s.nome].modelos < POUCOS_MODELOS ? "*" : "");
       s.botao.setAttribute("aria-pressed", eleita);
       s.botao.setAttribute("aria-label", `${s.nome}: ${semMedia ? "menos de 3 modelos neste filtro" : `${pct(media)} em relação à ficha, ${modelos} modelos`}`);
-      s.valor.textContent = semMedia ? "poucos" : pct(media);
+      s.valor.textContent = semMedia ? (modelos ? "poucos" : "nenhum") : pct(media);
       s.valor.classList.toggle("fraco", semMedia || (abertas > 0 && !eleita));
       y += h;
       const base = s.para.y + h - 5;
@@ -122,10 +122,12 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
   const guardar = (o, campos) => { o.de = Object.fromEntries(campos.map((c) => [c, o[c]])); };
 
   let atrasoLinhas = 0;
+  let maiorAtraso = 0;
   function mover(ms, atraso = () => 0, linhas = 0) {
     atrasoLinhas = linhas;
     organizar();
     for (const p of pontos) { guardar(p, PONTO); p.atraso = atraso(p); }
+    maiorAtraso = Math.max(...pontos.map((p) => p.atraso));
     for (const s of prateleiras) guardar(s, LINHA);
     misturaDe = mistura;
     duracao = semMovimento() ? 0 : ms;
@@ -152,7 +154,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
       // A margem de erro só aparece quando a barra já chegou.
       if (s.para.ic > s.de.ic) s.ic = s.de.ic + (s.para.ic - s.de.ic) * k ** 9;
     }
-    mistura = misturaDe + (alvo - misturaDe) * k;
+    mistura = misturaDe + (alvo - misturaDe) * t(maiorAtraso);
     desenhar();
     if (falta) quadro = requestAnimationFrame(rodar);
   }
@@ -248,20 +250,23 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     const alvo = mistura > 0.5 ? [p.x, yPreco(p.a.sugerido)] : [xRazao(0), p.y];
     ctx.strokeStyle = COR.tinta;
     ctx.lineWidth = 1.5;
-    if (mistura < 0.02 || mistura > 0.98) {
+    if (forte && (mistura < 0.02 || mistura > 0.98)) {
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(...alvo); ctx.lineTo(p.x, p.y); ctx.stroke();
       ctx.setLineDash([]);
     }
     telinha({ ...p, h: p.h * 1.25, luz: Math.max(p.luz, forte ? 1 : p.luz) });
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(p.x - w * 0.625 - 3, p.y - p.h * 0.625 - 3, w * 1.25 + 6, p.h * 1.25 + 6, 4); ctx.stroke();
+    const folga = forte ? 3 : 0.5;
+    ctx.lineWidth = forte ? 2 : 1.5;
+    ctx.beginPath(); ctx.roundRect(p.x - w * 0.625 - folga, p.y - p.h * 0.625 - folga, w * 1.25 + folga * 2, p.h * 1.25 + folga * 2, forte ? 4 : 2); ctx.stroke();
   }
 
   function desenhar() {
     ctx.clearRect(0, 0, W, H);
-    if (mistura < 0.99) desenharPrateleiras(1 - mistura);
-    if (mistura > 0.01) desenharEixos(mistura);
+    // A escala antiga some antes, e a nova só acende quando as telinhas estão chegando.
+    const [velha, nova] = [limitar(1 - mistura / 0.3, 0, 1), limitar((mistura - 0.7) / 0.3, 0, 1)];
+    if (velha > 0) desenharPrateleiras(velha);
+    if (nova > 0) desenharEixos(nova);
     for (const p of pontos) if (p.luz < 0.5) telinha(p);
     for (const p of pontos) if (p.luz >= 0.5) telinha(p);
     if (escolhido !== null) destacar(pontos[escolhido], true);
@@ -279,7 +284,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
       s.botao.style.height = `${s.bh - 1}px`;
       s.valor.style.transform = `translateY(${s.y}px)`;
       s.valor.style.height = `${s.h - 1}px`;
-      s.valor.style.opacity = 1 - mistura;
+      s.valor.style.opacity = velha;
     }
   }
   const redesenhar = () => { if (!quadro) desenhar(); };
@@ -323,7 +328,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     const { x, y, h, a } = pontos[novo];
     const s = prateleiras[a.marca];
     const [topo, base] = vista === "marcas" ? [Math.min(s.y, y - h), s.y + s.h] : [y - h, y + h];
-    aoApontar(a, e, { topo: r.top + topo, base: r.top + base, direita: r.left + (vista === "marcas" ? x1 : W), x: r.left + x });
+    aoApontar(a, e, { topo: r.top + topo, base: r.top + base, limite: r.top, direita: r.left + (vista === "marcas" ? x1 : W), x: r.left + x });
   });
   const soltar = (e) => {
     if (!pressionado) return;

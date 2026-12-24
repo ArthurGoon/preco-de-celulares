@@ -77,6 +77,6 @@ export function completarFicha(lista, pedido) {
   const tipo = daFaixa.filter((a) => a.formato === f.formato);
   const rams = campo("ram", tipo.filter((a) => a.ram !== null));
   const armazenamentos = campo("armazenamento", tipo);
-  f.camera = maisComum(tipo.map((a) => a.camera));
+  if (!tipo.some((a) => a.camera === f.camera)) f.camera = maisComum(tipo.map((a) => a.camera));
   return { ficha: f, tipo, opcoes: { faixa: faixas, formato: formatos, ram: rams, armazenamento: armazenamentos } };
 }
