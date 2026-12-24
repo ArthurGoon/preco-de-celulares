@@ -50,11 +50,9 @@ As duas marcas ficam no topo em todos os testes, mas o tamanho da diferença da 
 
 ## Limites
 
-- São associações, não efeitos causais. Qualidade da tela e das câmeras, material, sistema e anos de atualização não estão na base e entram na diferença de cada marca.
-- Os preços são os informados na base. Em 46 preços comparados com anúncios da época, 39 deles da Apple, 33 eram iguais e os outros diferiam 9% na mediana. Várias marcas chinesas não vendem oficialmente nos Estados Unidos, então o preço em dólar delas é uma referência, não um preço de loja.
-- Sony (9 modelos), Nokia (7), Lenovo (10) e Xiaomi (12) têm poucos aparelhos. Os da Sony são três linhas em três gerações.
-- Em 152 versões a base não informa o armazenamento, incluindo todas as da Honor.
-- A faixa de erro da montagem cobre 8 de cada 10 preços na base toda. Em algumas marcas, como a Oppo, cobre menos.
+- São associações, não efeitos causais. Qualidade da tela e das câmeras, material e anos de atualização não estão na base e entram na diferença de cada marca.
+- Os valores são os informados na base. Em 46 preços comparados com anúncios da época, 39 deles da Apple, 33 eram iguais e os outros diferiam 9% na mediana.
+- Sony (9 modelos), Nokia (7), Lenovo (10) e Xiaomi (12) têm poucos aparelhos.
 
 ## Como rodar
 
