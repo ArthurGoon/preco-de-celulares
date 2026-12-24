@@ -32,3 +32,4 @@ docs/dados.json: $(RES)/metricas_modelo.json scripts/gerar_painel.py
 
 testes:
 	$(PYTHON) -m pytest -q tests
+	node --test tests/test_pagina.mjs

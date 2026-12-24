@@ -1,6 +1,7 @@
 """O painel e os textos precisam mostrar os mesmos números do modelo."""
 import itertools
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def aparelhos(painel):
 
 
 def estimar(c, marca, faixa, formato, ram, armazenamento, camera):
-    """Mesma conta de docs/painel.js, em log."""
+    """Mesma conta de docs/js/modelo.js, em log."""
     memoria = c["log_ram"] * np.log(ram / 8)
     if armazenamento is None:
         memoria += c["sem_armazenamento"] - 128 * c["armazenamento_gb"]
@@ -142,6 +143,8 @@ def numeros_dos_textos():
     painel = [
         f"explica {r2['hardware']} da variação de preço entre {m['n']} versões", f"um Apple custa {pct['Apple']} acima da média",
         f"um Infinix, {pct['Infinix']} abaixo", f"cai de {pct['Apple']} para {sem_ram['Apple']:.0f}%", f"{m['n_clusters']} modelos",
+        f"acompanha {ficha['Processador topo de linha']:.0f}% a mais no preço do que um intermediário",
+        f"Sem igualar a ficha, a diferença seria de {bruto['Huawei']:.0f}%",
         f"{precos['conferidos']} preços", f"{precos['iguais']} eram iguais", f"{precos['diferenca_mediana_dos_diferentes_pct']:.0f}% na mediana",
     ]
     return [("README.md", t) for t in readme] + [("docs/index.html", t) for t in painel]
@@ -149,5 +152,8 @@ def numeros_dos_textos():
 
 @pytest.mark.parametrize("arquivo,trecho", numeros_dos_textos())
 def test_textos_trazem_os_numeros_dos_resultados(arquivo, trecho):
-    texto = " ".join((ROOT / arquivo).read_text(encoding="utf-8").replace("**", "").split())
+    texto = (ROOT / arquivo).read_text(encoding="utf-8").replace("**", "")
+    if arquivo.endswith(".html"):
+        texto = re.sub(r"<[^>]+>", "", texto)
+    texto = " ".join(texto.split())
     assert trecho in texto
