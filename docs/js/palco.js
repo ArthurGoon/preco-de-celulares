@@ -2,7 +2,7 @@
 import { MINIMO_MODELOS, POUCOS_MODELOS, DOBRAVEL, diferencaMedia, pct, unicos } from "./modelo.js";
 import { chegada, el, limitar, semMovimento, suave } from "./util.js";
 
-const COR = { acima: "#ec7426", abaixo: "#25a58f", fundo: "#1c1917", apagada: "#38312b", borda: "#5a5047", linha: "#3f3831", tinta: "#f5ece1", leve: "#b9ada0" };
+const COR = { acima: "#ec7426", abaixo: "#25a58f", fundo: "#1c1917", apagada: "#332d27", borda: "#5a5047", linha: "#3f3831", tinta: "#f5ece1", leve: "#b9ada0" };
 const TABLET = 1;
 const LIMITE = 1.03; // maior distância em log: de −64% a +180%
 const MARCAS_X = [-0.5, 0, 0.5, 1, 1.5];
@@ -20,6 +20,7 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     return { i, nome, botao, valor, bx: 0, by: 0, bh: 30, y: 0, h: 30, media: 0, lo: 0, hi: 0, ic: 1, forca: 1, de: null, para: null };
   });
   let [W, H, x0, x1] = [0, 0, 0, 0];
+  let nitidez = 1;
   let vista = "marcas";
   let mistura = 0; // 0 = por marca, 1 = ficha e preço
   let misturaDe = 0;
@@ -159,26 +160,37 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
     if (falta) quadro = requestAnimationFrame(rodar);
   }
 
-  function telinha(p) {
-    const { x, y, h, luz, a } = p;
-    const w = largura(a, h);
-    const cor = a.razao >= 0 ? COR.acima : COR.abaixo;
-    const [esq, topo] = [x - w / 2, y - h / 2];
+  // Cada desenho de telinha é feito uma vez por tamanho e depois só carimbado: são 915 por quadro.
+  const carimbos = new Map();
+  function carimbo(formato, acima, meio) {
+    const chave = `${formato}${acima}${meio}`;
+    if (carimbos.has(chave)) return carimbos.get(chave);
+    const h = meio / 2;
+    const w = largura({ formato }, h);
+    const folha = document.createElement("canvas");
+    folha.width = Math.ceil((w + 2) * nitidez);
+    folha.height = Math.ceil((h + 2) * nitidez);
+    const c = folha.getContext("2d");
+    c.scale(nitidez, nitidez);
+    const canto = h > 14 ? 2.5 : 1.2;
+    const cheio = (cor, x, y, lw, lh, r) => { c.fillStyle = cor; c.beginPath(); c.roundRect(x, y, lw, lh, r); c.fill(); };
+    cheio(COR.fundo, 0, 0, w + 2, h + 2, canto + 1);
+    cheio(acima ? COR.acima : COR.abaixo, 1, 1, w, h, canto);
+    cheio("rgba(255,240,220,.28)", 2, 2, w - 2, h * 0.34, 0);
+    if (formato === DOBRAVEL) cheio(COR.fundo, 1 + w / 2 - 0.6, 1, 1.2, h, 0);
+    const pronto = { folha, w: folha.width / nitidez, h: folha.height / nitidez, dx: w / 2 + 1, dy: h / 2 + 1 };
+    carimbos.set(chave, pronto);
+    return pronto;
+  }
+  function telinha({ x, y, h, luz, a }) {
     if (luz < 0.5) {
-      ctx.globalAlpha = 0.75;
+      const w = largura(a, h);
       ctx.fillStyle = COR.apagada;
-      ctx.fillRect(esq, topo, w, h);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(x - w / 2, y - h / 2, w, h);
       return;
     }
-    const canto = h > 14 ? 2.5 : 1.2;
-    ctx.fillStyle = COR.fundo;
-    ctx.beginPath(); ctx.roundRect(esq - 1, topo - 1, w + 2, h + 2, canto + 1); ctx.fill();
-    ctx.fillStyle = cor;
-    ctx.beginPath(); ctx.roundRect(esq, topo, w, h, canto); ctx.fill();
-    ctx.fillStyle = "rgba(255,240,220,.28)";
-    ctx.fillRect(esq + 1, topo + 1, w - 2, h * 0.34);
-    if (a.formato === DOBRAVEL) { ctx.fillStyle = COR.fundo; ctx.fillRect(x - 0.6, topo, 1.2, h); }
+    const c = carimbo(a.formato, a.razao >= 0, Math.round(h * 2));
+    ctx.drawImage(c.folha, x - c.dx, y - c.dy, c.w, c.h);
   }
 
   function texto(t, x, y, cor = COR.leve, alinhar = "center", peso = 400) {
@@ -353,7 +365,8 @@ export function criarPalco({ raiz, canvas, rotulos, dados, aoEscolherMarca, aoEs
   function medir() {
     W = raiz.clientWidth;
     H = raiz.clientHeight;
-    const nitidez = Math.min(2, devicePixelRatio || 1);
+    nitidez = Math.min(2, devicePixelRatio || 1);
+    carimbos.clear();
     canvas.width = W * nitidez;
     canvas.height = H * nitidez;
     ctx.setTransform(nitidez, 0, 0, nitidez, 0, 0);

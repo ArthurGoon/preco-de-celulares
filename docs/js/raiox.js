@@ -46,8 +46,8 @@ export function criarRaiox({ dados, aoEscolher }) {
     $("rx-ficha").textContent = `${FORMATOS[a.formato]} de ${a.ano}`;
     $("rx-preco").textContent = dolar(a.preco);
     const passa = a.preco - a.sugerido;
-    $("rx-distancia").textContent = Math.abs(a.diferenca) < 0.005 ? "Igual ao que a ficha sugere"
-      : `${dolar(Math.abs(passa))} ${passa > 0 ? "acima" : "abaixo"} do que a ficha sugere`;
+    $("rx-distancia").textContent = Math.abs(a.diferenca) < 0.005 ? "Igual à ficha"
+      : `${dolar(Math.abs(passa))} ${passa > 0 ? "acima" : "abaixo"} da ficha`;
     $("rx-distancia").className = passa > 0 ? "sobe" : "desce";
     $("rx-cascata").replaceChildren(...linhas);
     const r = Math.round(Math.expm1(d.resto) * 100);
