@@ -5,6 +5,7 @@ import { criarPalco } from "./palco.js";
 import { abasDeFiltro, filtroDeBotoes, filtroDeFaixa, opcoesDeFaixa, opcoesDeFormato } from "./filtros.js";
 import { criarRaiox } from "./raiox.js";
 import { criarMontagem } from "./montar.js";
+import { baixar } from "./baixar.js";
 
 const ANOS = Array.from({ length: 12 }, (_, i) => 2014 + i);
 const PRECOS = [0, 100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, Infinity];
@@ -17,8 +18,7 @@ const nomeDoPreco = (de, ate) => {
 };
 const nomeDoAno = (de, ate) => (de === 0 && ate === 11 ? "todos" : de === ate ? String(ANOS[de]) : `${ANOS[de]} a ${ANOS[ate]}`);
 
-fetch("dados.json")
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`dados.json: ${r.status}`))))
+baixar("dados.json")
   .then((json) => document.fonts.load('400 14px "Ubuntu Sans"').catch(() => {}).then(() => iniciar(preparar(json))))
   .catch((erro) => { document.body.classList.add("sem-dados"); $("falha").hidden = false; console.error(erro); });
 

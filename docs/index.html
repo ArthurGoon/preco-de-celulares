@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// rede ruim: se o estilo ou um programa não chegar, recarrega a página, no máximo três vezes
+let recarregando = false;
+addEventListener("error", (e) => {
+  const chave = "recargas " + location.pathname, vez = +(sessionStorage[chave] || 0) + 1;
+  if (recarregando || vez > 3 || !/^(LINK|SCRIPT)$/.test(e.target.tagName)) return;
+  recarregando = true;
+  sessionStorage[chave] = vez;
+  setTimeout(() => location.reload(), vez * 300);
+}, true);
+</script>
 <title>Preço de celular: ficha técnica ou marca?</title>
 <meta name="description" content="Painel interativo com 915 versões de celulares e tablets: quanto do preço acompanha a ficha técnica, quanto cada marca cobra pela mesma ficha e quanto custaria o aparelho que você montar.">
 <meta property="og:type" content="website">
